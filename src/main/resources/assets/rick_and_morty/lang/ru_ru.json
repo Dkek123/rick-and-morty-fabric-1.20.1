@@ -23,8 +23,6 @@
   "item.rick_and_morty.guidebook": "Путеводитель по мультивселенной",
   "item.rick_and_morty.chaos_controller": "Переключатель межпространственного хаоса",
   "item.rick_and_morty.singularity_grenade": "Гравитационная граната",
-  "item.rick_and_morty.portal_stabilizer": "Стабилизатор портала",
-  "item.rick_and_morty.rift_core": "Ядро Разлома",
   "item.rick_and_morty.rift_stalker_spawn_egg": "Яйцо призыва Разломного охотника",
   "item.rick_and_morty.cronenberg_brute_spawn_egg": "Яйцо призыва Кроненбергского громилы",
   "item.rick_and_morty.void_leech_spawn_egg": "Яйцо призыва Пиявки пустоты",
@@ -40,5 +38,6 @@
   "subtitles.rick_and_morty.meme_ne_skazhu": "Секретный ответ: не скажу",
   "subtitles.rick_and_morty.meme_patrik_kapustochka": "Патрик-Капусточка ворвался в мультивселенную",
   "subtitles.rick_and_morty.rift_implosion": "Сингулярность схлопывается",
-  "subtitles.rick_and_morty.portal_stabilize": "Портал стабилизирован"
+  "subtitles.rick_and_morty.portal_stabilize": "Портал стабилизирован",
+  "item.rick_and_morty.cronenberg_mutagen": "Сыворотка Кроненберга"
 }

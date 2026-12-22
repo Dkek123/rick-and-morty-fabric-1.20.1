@@ -31,8 +31,6 @@
   "subtitles.rick_and_morty.meme_ne_skazhu": "Secret answer: I won't tell",
   "subtitles.rick_and_morty.meme_patrik_kapustochka": "Patrick cabbage enters the multiverse",
   "item.rick_and_morty.singularity_grenade": "Singularity Grenade",
-  "item.rick_and_morty.portal_stabilizer": "Portal Stabilizer",
-  "item.rick_and_morty.rift_core": "Rift Core",
   "item.rick_and_morty.rift_stalker_spawn_egg": "Rift Stalker Spawn Egg",
   "item.rick_and_morty.cronenberg_brute_spawn_egg": "Cronenberg Brute Spawn Egg",
   "item.rick_and_morty.void_leech_spawn_egg": "Void Leech Spawn Egg",
@@ -40,5 +38,6 @@
   "entity.rick_and_morty.cronenberg_brute": "Cronenberg Brute",
   "entity.rick_and_morty.void_leech": "Void Leech",
   "subtitles.rick_and_morty.rift_implosion": "Singularity collapses",
-  "subtitles.rick_and_morty.portal_stabilize": "Portal stabilized"
+  "subtitles.rick_and_morty.portal_stabilize": "Portal stabilized",
+  "item.rick_and_morty.cronenberg_mutagen": "Cronenberg Mutagen"
 }
