@@ -1,6 +1,5 @@
 package dev.dkk.rickmorty.entity;
 
-import dev.dkk.rickmorty.item.ModItems;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -11,10 +10,8 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 /** Shared hostile behaviour for the creatures native to the rift dimensions. */
@@ -47,11 +44,4 @@ public abstract class RiftHostileEntity extends PathAwareEntity {
     public abstract String getTextureName();
     public float getRenderScale() { return 1.0F; }
 
-    @Override
-    protected void dropLoot(DamageSource source, boolean causedByPlayer) {
-        super.dropLoot(source, causedByPlayer);
-        if (causedByPlayer && random.nextFloat() < 0.42F) {
-            dropStack(new ItemStack(ModItems.RIFT_CORE));
-        }
-    }
 }
