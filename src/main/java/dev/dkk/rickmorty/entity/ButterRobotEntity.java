@@ -90,7 +90,7 @@ public class ButterRobotEntity extends PathAwareEntity {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
+    public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         if (ownerUuid != null) nbt.putUuid("Owner", ownerUuid);
         nbt.putInt("Lifetime", lifetimeTicks);
@@ -98,7 +98,7 @@ public class ButterRobotEntity extends PathAwareEntity {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
+    public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         if (nbt.containsUuid("Owner")) ownerUuid = nbt.getUuid("Owner");
         lifetimeTicks = nbt.getInt("Lifetime");
