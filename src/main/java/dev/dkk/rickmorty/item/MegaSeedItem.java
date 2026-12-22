@@ -20,10 +20,10 @@ public class MegaSeedItem extends Item {
     public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
         ItemStack result = super.finishUsing(stack, world, user);
         if (!world.isClient && user instanceof ServerPlayerEntity player) {
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 1200, 1));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 1200, 1));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 1200, 1));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 1200, 1));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 1800, 3));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 1800, 3));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 1800, 3));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 1800, 3));
             MegaSeedTracker.schedule(player.getUuid());
         }
         return result;
