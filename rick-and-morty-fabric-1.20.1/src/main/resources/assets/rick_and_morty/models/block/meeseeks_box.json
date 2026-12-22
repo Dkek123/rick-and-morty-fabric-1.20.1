@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "rick_and_morty:block/meeseeks_box"
+  }
+}

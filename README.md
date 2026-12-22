@@ -1,34 +1,63 @@
-# Rick and Morty — Fabric 1.20.1
+# Rick and Morty — Fabric 1.20.1 (v0.3.0)
 
-Fabric-мод для Minecraft 1.20.1 / Java 17. В проект включены портальная пушка и координатная панель, Коробка Мисиксов с четырьмя заданиями, Мегасемена и замораживающий луч.
+Fan-made Minecraft mod for Fabric 1.20.1 / Java 17. Adds interdimensional gadgets, Mr. Meeseeks and small chaotic events.
 
-## Сборка
+## Build
 
-Требуется JDK 17 и Gradle 8.6+ (Loom 1.6). В корне проекта:
+Requires JDK 17 and Gradle 8.7 (Fabric Loom 1.6).
 
 ```bash
-gradle build
+gradle build prepareModArtifact --no-daemon
 ```
 
-Готовый remapped JAR появится в `build/libs/` (файл без `-dev` и `-sources`). В GitHub Actions настроен workflow, который собирает проект при push / pull request и публикует `build/libs/*.jar` как Artifact.
+The remapped, game-ready JAR is written to `build/libs/`; GitHub Actions copies it to `build/artifacts/` and uploads it as an Actions Artifact. The workflow runs on push, pull requests and manual dispatch.
 
-## Управление
+## Portal Gun
 
-- **Портальная пушка:** Shift + ПКМ — список координат; кнопки позволяют сохранить текущую точку, выбрать её или удалить. Обычный ПКМ создаёт портал на 10 секунд к выбранной точке. Портал переносит игроков и мобов между измерениями. Заряд ограничен; жидкость можно использовать из руки, пока пушка находится в инвентаре, либо скрафтить зарядку.
-- **Коробка Мисиксов:** ПКМ по блоку призывает Мистера Мисикса. ПКМ по Мисиксу открывает меню: добыть дерево, собрать урожай, охранять игрока или подобрать вещи. Срок задания — до 2 минут.
-- **Мегасемена:** съедобный предмет; даёт четыре усиления на 60 секунд, затем накладывает три негативных эффекта на 30 секунд.
-- **Замораживающий луч:** ПКМ выпускает ледяной снаряд. При попадании он замораживает воду рядом, а живую цель замедляет и обмораживает на 10 секунд.
+- **Shift + right-click:** opens the destination console.
+- The console is pre-filled with your current position, but X/Y/Z and the dimension ID are editable. Example IDs: `minecraft:overworld`, `minecraft:the_nether`, `minecraft:the_end`.
+- Save a named coordinate, select an existing route or delete one. Up to 12 destinations are stored per player in world data.
+- **Right-click:** spends one charge and opens a vertical, animated portal aperture in front of you. Walk through it to travel to the selected coordinates, including between dimensions.
+- The portal remains for 10 seconds and has a visible animated vertical rift texture, a particle rim, synthesized portal SFX and an original spoken cue confirming the destination.
+- The Portal Gun now has a layered 3D in-hand model and a pulsing animated item sprite.
 
-Координаты портальной пушки хранятся в PersistentState мира (серверная сторона), поэтому остаются после перезапуска сервера.
+## Mr. Meeseeks
 
-## Примечания реализации
+Right-click the Meeseeks Box to summon your helper, then right-click your Meeseeks to open its command panel:
 
-- Текстуры предметов и блока генерируются как простые PNG без внешних зависимостей.
-- Портальная жидкость реализована как портальная колба-предмет, который хранит/передаёт заряд; отдельный размещаемый fluid-блок не добавлен.
-- Портальные точки общие для сервера, но списки фильтруются по UUID игрока.
-- Задания Мисикса исполняются на сервере; команда охраны действует вокруг владельца.
-## Публикация в GitHub
+1. Chop nearby logs and bring the drops to you.
+2. Harvest mature crops and replant them.
+3. Guard you and attack nearby hostile mobs.
+4. Collect nearby dropped items.
+5. Mine nearby common ores and bring the drops to you.
+6. Follow you.
+7. Collect dropped food.
+8. Heal you with regeneration and absorption.
+9. Dance and celebrate.
 
-В архив включены `push-to-github.ps1` для Windows и `push-to-github.sh` для Linux/macOS. После распаковки запусти соответствующий скрипт из корня проекта. Он создаст ветку `main`, сделает начальный коммит, добавит remote `Dkek123/rick-and-morty-fabric-1.20.1` и выполнит `git push`. Для отправки нужны установленный Git и авторизация GitHub на компьютере.
+The worker searches for a reachable standing position beside blocks instead of pathing into the block it wants to break. It abandons unreachable targets and selects a new reachable target rather than endlessly pushing into tree trunks. Tasks expire after two minutes; completed tasks end with particles and a voiced synthetic line. Wood/crop/ore drops are collected into the Meeseeks' cargo before it returns them, and unreachable targets are abandoned rather than endlessly retried.
 
-GitHub Actions соберёт проект после push и загрузит только remapped JAR как Artifact.
+## More gadgets
+
+- **Mega Seed:** its original strong-buff / after-effect sequence is retained.
+- **Cryo Emitter:** fires a direct 24-block hitscan beam with a continuous icy particle line; a living target hit receives Slowness V and 10 seconds of freezing, while nearby water at the impact point turns to ice.
+- **Plumbus:** grants Haste II, Speed I and short regeneration.
+- **Interdimensional Cable Remote:** triggers one of five safe random events: a small buff, a random gift, two rabbits, a short levitation glitch, or a glowing effect on nearby living entities.
+- **Butter Robot:** a small robot follows you for two minutes and drops three edible butter items. It asks its own existential question, then does exactly what it was built for.
+- **Butter:** a simple food item delivered by the robot.
+- **Portal Fluid:** remains the refill item for the Portal Gun.
+- The mod now adds a dedicated creative tab containing every custom item and the Meeseeks Box.
+
+## Assets and audio
+
+The item and block sprites are original hand-built pixel art at 32×32. Mr. Meeseeks and the Butter Robot use custom 64×64 Minecraft skin textures. The portal uses an 8-frame animated texture and the Portal Gun item uses a three-frame pulse animation. The Portal Gun also has a layered 3D item model. `tools/generate_textures.py` regenerates the PNG textures.
+
+Sound files are original synthesized effects and eSpeak-generated voice cues, including Meeseeks and Butter Robot lines. They are not recordings from the television series and do not imitate the original cast; copyrighted actor recordings are not bundled. `tools/generate_sounds.py` regenerates the sound files (requires Python `numpy`, `ffmpeg` and `espeak`).
+
+## Project layout
+
+Java is separated into `item`, `block`, `entity`, `screen`, `network`, `world`, `registry`, `client` and `sound` packages. Textures, models, recipes and sound definitions live under `src/main/resources`.
+
+## Publish an update to GitHub
+
+On Windows, run `push-to-github.ps1` from this project folder. The script clones the latest remote before copying the update. If the repository already contains commits, it pushes to `upgrade/v0.3.0` so the existing default branch is not overwritten; review that branch and open a Pull Request. If the remote repository is empty, it initializes `main` directly. Git Credential Manager may ask you to sign in.
