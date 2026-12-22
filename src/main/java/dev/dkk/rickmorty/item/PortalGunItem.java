@@ -64,7 +64,7 @@ public class PortalGunItem extends Item {
         PortalCloudEntity portal = new PortalCloudEntity(world, spawn.x, spawn.y, spawn.z, point, user.getUuid());
         world.spawnEntity(portal);
         world.playSound(null, user.getBlockPos(), SoundEvents.BLOCK_PORTAL_AMBIENT, SoundCategory.PLAYERS, 0.85F, 1.35F);
-        world.playSound(null, user.getBlockPos(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundCategory.PLAYERS, 0.6F, 1.7F);
+        world.playSound(null, user.getBlockPos(), SoundEvents.ENTITY_ITEM_FRAME_ADD_ITEM, SoundCategory.PLAYERS, 0.6F, 1.7F);
         setCharge(stack, charge - 1);
         player.getItemCooldownManager().set(this, 12);
         return TypedActionResult.success(stack, false);
