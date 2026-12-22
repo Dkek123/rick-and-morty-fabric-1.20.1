@@ -52,7 +52,7 @@ public final class ChaosEventManager {
     public static void startSchwiftyLoop(ServerPlayerEntity player) {
         SCHWIFTY_LOOPS.put(player.getUuid(), 0);
         player.playSound(ModSounds.GET_SCHWIFTY, 1.2F, 1.0F);
-        player.playSound(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_BIT, 0.6F, 0.75F);
+        player.playSound(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), 0.6F, 0.75F);
     }
 
     private static void tick(MinecraftServer server) {
@@ -79,7 +79,7 @@ public final class ChaosEventManager {
             int age = entry.getValue() + 1;
             if (age % 160 == 0) {
                 player.playSound(ModSounds.GET_SCHWIFTY, 1.2F, 1.0F);
-                player.playSound(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_BIT, 0.65F, 0.85F);
+                player.playSound(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), 0.65F, 0.85F);
                 ServerWorld world = player.getServerWorld();
                 world.spawnParticles(ParticleTypes.NOTE, player.getX(), player.getY() + 1.0D,
                         player.getZ(), 28, 2.2D, 1.2D, 2.2D, 0.0D);

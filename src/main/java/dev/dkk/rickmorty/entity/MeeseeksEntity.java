@@ -206,7 +206,7 @@ public class MeeseeksEntity extends PathAwareEntity {
             clearTaskTarget();
             return;
         }
-        float hardness = state.getBlock().getHardness(state, world, target);
+        float hardness = state.getHardness(world, target);
         int workTicks = Math.max(12, Math.min(42, 16 + (int) (Math.max(0.0F, hardness) * 7.0F)));
         if (!mineBlock(world, target, workTicks)) return;
 
@@ -263,7 +263,7 @@ public class MeeseeksEntity extends PathAwareEntity {
         for (BlockPos pos : new BlockPos[]{tunnelNextPos, tunnelNextPos.up()}) {
             BlockState state = world.getBlockState(pos);
             if (state.isAir()) continue;
-            float hardness = state.getBlock().getHardness(state, world, pos);
+            float hardness = state.getHardness(world, pos);
             if (world.getBlockEntity(pos) != null || hardness < 0.0F || hardness > 4.0F
                     || state.isOf(net.minecraft.block.Blocks.WATER)
                     || state.isOf(net.minecraft.block.Blocks.LAVA)) {
