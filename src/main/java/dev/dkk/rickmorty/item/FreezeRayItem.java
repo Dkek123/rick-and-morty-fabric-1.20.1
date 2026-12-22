@@ -33,6 +33,7 @@ public class FreezeRayItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
+        user.setCurrentHand(hand);
         if (!world.isClient) world.playSound(null, user.getBlockPos(), ModSounds.FREEZE_BEAM,
                 SoundCategory.PLAYERS, 0.85F, 1.0F);
         return TypedActionResult.consume(stack);
