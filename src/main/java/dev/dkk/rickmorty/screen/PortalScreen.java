@@ -73,10 +73,20 @@ public class PortalScreen extends Screen {
         int dimensionY = compact ? panelY + 70 : panelY + 93;
         dimensionIndex = 0;
         for (int i = 0; i < DIMENSION_IDS.length; i++) if (DIMENSION_IDS[i].equals(currentDimension)) dimensionIndex = i;
-        addDrawableChild(ButtonWidget.builder(dimensionLabel(), button -> {
-            dimensionIndex = (dimensionIndex + 1) % DIMENSION_IDS.length;
-            button.setMessage(dimensionLabel());
-        }).dimensions(panelX + left, dimensionY, innerWidth, fieldHeight).build());
+        int worldGap = 3;
+        int worldButtonWidth = Math.max(1, (innerWidth - worldGap * 2) / 3);
+        final ButtonWidget[] worldButtons = new ButtonWidget[3];
+        for (int i = 0; i < DIMENSION_IDS.length; i++) {
+            final int selectedWorld = i;
+            worldButtons[i] = ButtonWidget.builder(dimensionButtonLabel(i, compact), button -> {
+                dimensionIndex = selectedWorld;
+                for (int j = 0; j < worldButtons.length; j++) {
+                    if (worldButtons[j] != null) worldButtons[j].setMessage(dimensionButtonLabel(j, compact));
+                }
+            }).dimensions(panelX + left + i * (worldButtonWidth + worldGap), dimensionY,
+                    worldButtonWidth, fieldHeight).build();
+            addDrawableChild(worldButtons[i]);
+        }
 
         int saveY = compact ? panelY + 91 : panelY + 118;
         addDrawableChild(ButtonWidget.builder(Text.literal("СОХРАНИТЬ КООРДИНАТЫ"), button -> saveCoordinates())
