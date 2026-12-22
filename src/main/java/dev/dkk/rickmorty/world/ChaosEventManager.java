@@ -30,7 +30,7 @@ public final class ChaosEventManager {
 
     public static boolean toggle(PlayerEntity player) {
         if (player.getCommandTags().contains(ENABLED_TAG)) {
-            player.removeCommandTag(ENABLED_TAG);
+            player.getCommandTags().remove(ENABLED_TAG);
             return false;
         }
         player.addCommandTag(ENABLED_TAG);
