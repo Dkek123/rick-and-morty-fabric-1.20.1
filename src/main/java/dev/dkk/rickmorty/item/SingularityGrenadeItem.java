@@ -1,6 +1,8 @@
 package dev.dkk.rickmorty.item;
 
 import dev.dkk.rickmorty.sound.ModSounds;
+import net.minecraft.client.item.TooltipContext;
+import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
