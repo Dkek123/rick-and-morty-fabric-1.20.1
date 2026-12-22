@@ -1,33 +1,43 @@
 # Rick and Morty: Multiverse Rift — Fabric 1.20.1
 
-A large fan-made Fabric mod for Minecraft 1.20.1. Java 17.
+A fan-made Minecraft Fabric mod for Minecraft 1.20.1. Java 17.
 
-## v0.5.0
+## v0.6.0 — Rift Mutation Update
 
-### Multiverse dimensions
-- **Citadel Fringe** — floating End Highlands, reached through the Portal Navigator.
-- **Cronenberg Wastes** — a separate badlands world with its own native heavy mutants.
+### Creatures that fight differently
+- **Rift Stalker** — a fast ambusher that can blink behind a distant target.
+- **Cronenberg Brute** — a heavy mutant with a ground-slam shockwave and knockback.
+- **Void Leech** — leaps at prey, poisons it and heals itself after a bite.
+- The three creatures now have distinct pixel-art skins and different silhouettes/animations. The boss uses a separate Pickle Rick skin.
 
-### Native creatures
-- **Rift Stalker** — a fast hunter that roams the Citadel fringe.
-- **Cronenberg Brute** — a heavy, slow mutant that hits hard.
-- **Void Leech** — a small, fast parasite from the rift.
-- Each has a separate pixel-art skin, custom creature model and spawn egg. Players can craft a Rift Core from their drops.
+### Cronenberg laboratory dungeon
+- The Interdimensional Cable can open a three-section laboratory encounter.
+- The last room contains a 260-HP prototype boss. At half health it enters a parasite phase and releases Void Leeches.
+- The laboratory chest contains diamonds, golden apples, netherite scraps, a Singularity Grenade, Mega Seed and a Cronenberg Mutagen.
+- Defeating the boss drops 1–2 **Cronenberg Mutagens**. Use one for a random strong mutation, with nausea and hunger as side effects.
 
-### Gadgets
-- **Portal Gun** — no ammo, no charges. Shift-right-click opens the navigator; choose a dimension using the five explicit buttons and enter X/Y/Z. Right-click creates one gate, and opening another closes the previous one.
-- **Portal Stabilizer** — adds 20 seconds to a nearby owned portal.
-- **Singularity Grenade** — creates a gravity well that pulls nearby living mobs toward its centre.
-- **Cryo Emitter** — hold right-click to fire for 4 seconds; then it overheats for 4 seconds. No ammunition.
-- **Mega Seed** — Speed IV, Strength IV, Haste IV and Jump Boost IV for 90 seconds; 15 seconds of side effects afterwards.
-- **Interdimensional Cable** — Shift-right-click cycles six shows. Right-click plays the selected event: Citadel hunters, Cronenberg samples, void leeches, Schwifty, a secret gift or Patrick Cabbage.
-- Plumbus and Butter Robot cooldowns are reduced.
+### Meeseeks work
+- **Mine ore** now shows block-breaking stages and takes time instead of instantly removing the block.
+- A new **Dig a tunnel** order makes a 1×2 tunnel up to ten blocks long. The Meeseeks checks for solid floor and refuses block entities, liquids and unbreakable/hard blocks.
 
-### Events
-The opt-in Chaos Controller can trigger global multiverse events. It now spawns the mod's own Rift Stalker, Cronenberg Brute and Void Leech, rather than just renaming ordinary vanilla mobs.
+### Butter and robot
+- Butter can be used on a living target to apply eight seconds of slippery movement and a small shove.
+- Butter Robot uses its own compact robot model, with an antenna and butter tray, instead of a scaled player rig.
+- The robot delivers butter sooner; Plumbus, Cable and Singularity Grenade cooldowns are shorter.
 
-### Portal rendering
-One animated quad samples one frame at a time. The vortex core is opaque, so the view is not visible through the portal surface; only the outer area is transparent. The item itself has a newly drawn, opaque hand-held portal gun texture.
+### Interdimensional Cable and reality glitches
+- The six channels are now short playable scenes: a Citadel hunt, a laboratory dungeon, a Void Leech nursery, a Schwifty dance broadcast, a hidden cache and Patrick with the cabbage.
+- The Patrick scene uses a rabbit that ignores the cabbage; the secret-cache scene hides a chest nearby instead of throwing random loot at the player.
+- Get Schwifty runs as a 32-second event, replaying the supplied music clip at its natural end.
+- Broadcasts can trigger a local visual signal glitch: shifting scanlines, brief color interference and corrupted channel labels. This imitates a glitched broadcast; it does not switch Minecraft's resource pack.
 
-### Voice audio
-Every supplied clip has its own sound event and OGG in the optional **v0.5 Voice Pack**. Install the ZIP in `.minecraft/resourcepacks` and enable it in Options → Resource Packs. Different voices are not aliased to the same OGG. The Portal Gun plays one opening voice; travel does not stack a close voice on top. Butter Robot's spoken line plays when summoned, not every time it drops butter.
+### Portal safety and sound
+- Portal destinations are checked before teleporting. If the stored coordinates hang over the void, the gate searches for a nearby solid landing surface; if none is found, the gate stays open and warns the player.
+- Voice and event sounds are positioned on the player or entity rather than left at the block where the action began.
+- The supplied Rick and Morty voice clips are mapped to their sound events.
+
+### Removed
+- The unused Portal Stabilizer and generic Rift Core have been removed. Boss loot now has a direct use rather than being another crafting token.
+
+## Building
+Run `./gradlew build` with Java 17. The resulting remapped mod JAR is in `build/libs`.

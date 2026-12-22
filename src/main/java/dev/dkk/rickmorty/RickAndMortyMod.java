@@ -3,6 +3,7 @@ package dev.dkk.rickmorty;
 import dev.dkk.rickmorty.block.ModBlocks;
 import dev.dkk.rickmorty.entity.ModEntities;
 import dev.dkk.rickmorty.item.ModItems;
+import dev.dkk.rickmorty.effect.ModEffects;
 import dev.dkk.rickmorty.network.ModNetworking;
 import dev.dkk.rickmorty.sound.ModSounds;
 import dev.dkk.rickmorty.world.MegaSeedTracker;
@@ -22,6 +23,7 @@ public final class RickAndMortyMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModBlocks.register();
+        ModEffects.register();
         ModItems.register();
         ModEntities.register();
         ModSounds.register();

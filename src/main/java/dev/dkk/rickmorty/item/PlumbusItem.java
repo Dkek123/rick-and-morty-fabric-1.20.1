@@ -30,9 +30,9 @@ public class PlumbusItem extends Item {
                 serverWorld.spawnParticles(ParticleTypes.HAPPY_VILLAGER, user.getX(), user.getY() + 1.0D, user.getZ(),
                         12, 0.45D, 0.65D, 0.45D, 0.02D);
             }
-            world.playSound(null, user.getBlockPos(), ModSounds.PLUMBUS_USE, SoundCategory.PLAYERS, 0.8F, 1.0F);
+            user.playSound(ModSounds.PLUMBUS_USE, 0.9F, 1.0F);
             user.sendMessage(Text.literal("§dПламбус настроил твои базовые параметры. Понятно? Никому не понятно."), true);
-            user.getItemCooldownManager().set(this, 20 * 12);
+            user.getItemCooldownManager().set(this, 20 * 5);
         }
         return TypedActionResult.success(stack, world.isClient);
     }
