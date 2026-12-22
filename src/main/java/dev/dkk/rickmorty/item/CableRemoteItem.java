@@ -81,10 +81,10 @@ public class CableRemoteItem extends Item {
             case 3 -> {
                 player.sendMessage(Text.literal("§e[Канал 04] ВСЕ ДОЛЖНЫ БЫТЬ ШВИФТИ! Танцпол открыт."), false);
                 ChaosEventManager.startSchwiftyLoop(player);
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 32, 1));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 30, 1));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 20 * 32, 1));
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 20 * 32, 0));
-                ModNetworking.sendGlitch(player, 640, 1);
+                ModNetworking.sendGlitch(player, 600, 1);
             }
             case 4 -> {
                 player.sendMessage(Text.literal("§d[Канал 05] Где тайник? Не скажу. Но эфир оставил координатную помеху."), false);

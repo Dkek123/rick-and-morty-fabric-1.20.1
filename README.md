@@ -28,7 +28,7 @@ A fan-made Minecraft Fabric mod for Minecraft 1.20.1. Java 17.
 ### Interdimensional Cable and reality glitches
 - The six channels are now short playable scenes: a Citadel hunt, a laboratory dungeon, a Void Leech nursery, a Schwifty dance broadcast, a hidden cache and Patrick with the cabbage.
 - The Patrick scene uses a rabbit that ignores the cabbage; the secret-cache scene hides a chest nearby instead of throwing random loot at the player.
-- Get Schwifty runs as a 32-second event, replaying the supplied music clip at its natural end.
+- Get Schwifty uses the full 29.5-second supplied track exactly once; the visual dance broadcast lasts 30 seconds, with note particles and temporary movement effects.
 - Broadcasts can trigger a local visual signal glitch: shifting scanlines, brief color interference and corrupted channel labels. This imitates a glitched broadcast; it does not switch Minecraft's resource pack.
 
 ### Portal safety and sound

@@ -122,7 +122,7 @@
   "get_schwifty": {
     "sounds": [
       {
-        "name": "rick_and_morty:sounds/get_schwifty",
+        "name": "rick_and_morty:sounds/get_schwifty_loop",
         "volume": 1.35,
         "stream": true
       }

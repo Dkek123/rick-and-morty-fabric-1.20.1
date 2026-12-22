@@ -48,11 +48,14 @@ public final class ChaosEventManager {
         ServerTickEvents.END_SERVER_TICK.register(ChaosEventManager::tick);
     }
 
-    /** Plays the short supplied Schwifty clip again at its end, as one 32-second event. */
+    /** Plays the full 29.5-second broadcast once; the visual dance event lasts 30 seconds. */
     public static void startSchwiftyLoop(ServerPlayerEntity player) {
+        if (SCHWIFTY_LOOPS.containsKey(player.getUuid())) {
+            player.sendMessage(Text.literal("§eШвифти уже идёт. Не переключай волну!"), true);
+            return;
+        }
         SCHWIFTY_LOOPS.put(player.getUuid(), 0);
         player.playSound(ModSounds.GET_SCHWIFTY, 1.2F, 1.0F);
-        player.playSound(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), 0.6F, 0.75F);
     }
 
     private static void tick(MinecraftServer server) {
@@ -77,14 +80,14 @@ public final class ChaosEventManager {
                 continue;
             }
             int age = entry.getValue() + 1;
-            if (age % 160 == 0) {
-                player.playSound(ModSounds.GET_SCHWIFTY, 1.2F, 1.0F);
-                player.playSound(net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), 0.65F, 0.85F);
-                ServerWorld world = player.getServerWorld();
+            ServerWorld world = player.getServerWorld();
+            if (age % 10 == 0) {
                 world.spawnParticles(ParticleTypes.NOTE, player.getX(), player.getY() + 1.0D,
-                        player.getZ(), 28, 2.2D, 1.2D, 2.2D, 0.0D);
+                        player.getZ(), 8, 0.65D, 0.8D, 0.65D, 0.0D);
+                world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 0.8D,
+                        player.getZ(), 2, 0.35D, 0.5D, 0.35D, 0.0D);
             }
-            if (age >= 640) iterator.remove();
+            if (age >= 600) iterator.remove();
             else entry.setValue(age);
         }
     }
@@ -137,11 +140,11 @@ public final class ChaosEventManager {
         startSchwiftyLoop(player);
         world.spawnParticles(ParticleTypes.NOTE, player.getX(), player.getY() + 1.0D, player.getZ(),
                 90, 8.0D, 3.0D, 8.0D, 0.0D);
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 32, 1));
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 30, 1));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 20 * 32, 1));
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 20 * 32, 0));
-        ModNetworking.sendGlitch(player, 640, 1);
-        player.sendMessage(Text.literal("§eСобытие: 32 секунды танцпола. Музыка повторится по завершении фрагмента."), false);
+        ModNetworking.sendGlitch(player, 600, 1);
+        player.sendMessage(Text.literal("§eСобытие: 30 секунд танцпола. Полная песня играет один раз."), false);
     }
 
     private static void pickleRickIncident(MinecraftServer server, ServerPlayerEntity player, ServerWorld world) {
