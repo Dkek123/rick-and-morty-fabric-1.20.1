@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["RAR", "ESE", "RCR"],
+  "key": {
+    "R": { "item": "minecraft:redstone" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "E": { "item": "minecraft:ender_pearl" },
+    "S": { "item": "minecraft:comparator" },
+    "C": { "item": "minecraft:copper_ingot" }
+  },
+  "result": { "item": "rick_and_morty:cable_remote" }
+}

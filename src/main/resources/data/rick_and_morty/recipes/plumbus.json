@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["CSC", "SAS", " G "],
+  "key": {
+    "C": { "item": "minecraft:chorus_fruit" },
+    "S": { "item": "minecraft:slime_ball" },
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:pink_dye" }
+  },
+  "result": { "item": "rick_and_morty:plumbus" }
+}

@@ -1,0 +1,92 @@
+{
+  "portal_open": {
+    "sounds": [
+      {
+        "name": "rick_and_morty:portal_open",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.portal_open"
+  },
+  "portal_travel": {
+    "sounds": [
+      {
+        "name": "rick_and_morty:portal_travel",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.portal_travel"
+  },
+  "meeseeks_spawn": {
+    "sounds": [
+      {
+        "name": "rick_and_morty:meeseeks_spawn",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.meeseeks_spawn"
+  },
+  "meeseeks_finish": {
+    "sounds": [
+      {
+        "name": "rick_and_morty:meeseeks_finish",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.meeseeks_finish"
+  },
+  "freeze_beam": {
+    "sounds": [
+      {
+        "name": "rick_and_morty:freeze_beam",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.freeze_beam"
+  },
+  "plumbus_use": {
+    "sounds": [
+      {
+        "name": "rick_and_morty:plumbus_use",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.plumbus_use"
+  },
+  "cable_remote": {
+    "sounds": [
+      {
+        "name": "rick_and_morty:cable_remote",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.cable_remote"
+  },
+  "butter_robot_voice": {
+    "sounds": [
+      {
+        "name": "rick_and_morty:butter_robot_voice",
+        "volume": 0.8,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.butter_robot_voice"
+  },
+  "portal_voice": {
+    "sounds": [
+      {
+        "name": "rick_and_morty:portal_voice",
+        "volume": 0.8,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.portal_voice"
+  }
+}

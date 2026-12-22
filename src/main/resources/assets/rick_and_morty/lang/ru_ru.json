@@ -1,8 +1,24 @@
 {
-  "item.rick_and_morty.portal_gun": "Портальная пушка",
+  "item.rick_and_morty.portal_gun": "Портальная пушка Рика",
   "item.rick_and_morty.portal_fluid": "Портальная жидкость",
-  "item.rick_and_morty.mega_seed": "Мегасемена",
-  "item.rick_and_morty.freeze_ray": "Замораживающий луч",
+  "item.rick_and_morty.mega_seed": "Мегасемя",
+  "item.rick_and_morty.freeze_ray": "Крио-излучатель",
+  "item.rick_and_morty.plumbus": "Пламбус",
+  "item.rick_and_morty.cable_remote": "Пульт межпространственного кабеля",
   "block.rick_and_morty.meeseeks_box": "Коробка Мисиксов",
-  "entity.rick_and_morty.meeseeks": "Мистер Мисикс"
+  "entity.rick_and_morty.meeseeks": "Мистер Мисикс",
+  "entity.rick_and_morty.portal_gate": "Межпространственный портал",
+  "subtitles.rick_and_morty.portal_open": "Портал раскрывается",
+  "subtitles.rick_and_morty.portal_travel": "Пространство искажается",
+  "subtitles.rick_and_morty.meeseeks_spawn": "Мистер Мисикс появляется",
+  "subtitles.rick_and_morty.meeseeks_finish": "Мистер Мисикс завершает работу",
+  "subtitles.rick_and_morty.freeze_beam": "Крио-луч выстреливает",
+  "subtitles.rick_and_morty.plumbus_use": "Пламбус активируется",
+  "subtitles.rick_and_morty.cable_remote": "Межпространственный канал переключается",
+  "item.rick_and_morty.butter": "Масло",
+  "item.rick_and_morty.butter_robot": "Бот для передачи масла",
+  "entity.rick_and_morty.butter_robot": "Масляный робот",
+  "subtitles.rick_and_morty.butter_robot_voice": "Робот спрашивает о своём предназначении",
+  "itemGroup.rick_and_morty.main": "Гаджеты Рика и Морти",
+  "subtitles.rick_and_morty.portal_voice": "Портальная система подтверждает координаты"
 }

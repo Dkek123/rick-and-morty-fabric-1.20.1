@@ -1,8 +1,24 @@
 {
-  "item.rick_and_morty.portal_gun": "Portal Gun",
+  "item.rick_and_morty.portal_gun": "Rick's Portal Gun",
   "item.rick_and_morty.portal_fluid": "Portal Fluid",
   "item.rick_and_morty.mega_seed": "Mega Seed",
-  "item.rick_and_morty.freeze_ray": "Freeze Ray",
+  "item.rick_and_morty.freeze_ray": "Cryo Emitter",
+  "item.rick_and_morty.plumbus": "Plumbus",
+  "item.rick_and_morty.cable_remote": "Interdimensional Cable Remote",
   "block.rick_and_morty.meeseeks_box": "Meeseeks Box",
-  "entity.rick_and_morty.meeseeks": "Mr. Meeseeks"
+  "entity.rick_and_morty.meeseeks": "Mr. Meeseeks",
+  "entity.rick_and_morty.portal_gate": "Interdimensional Portal",
+  "subtitles.rick_and_morty.portal_open": "Portal opens",
+  "subtitles.rick_and_morty.portal_travel": "Space warps",
+  "subtitles.rick_and_morty.meeseeks_spawn": "Mr. Meeseeks appears",
+  "subtitles.rick_and_morty.meeseeks_finish": "Mr. Meeseeks finishes the task",
+  "subtitles.rick_and_morty.freeze_beam": "Cryo beam fires",
+  "subtitles.rick_and_morty.plumbus_use": "Plumbus activates",
+  "subtitles.rick_and_morty.cable_remote": "Interdimensional channel changes",
+  "item.rick_and_morty.butter": "Butter",
+  "item.rick_and_morty.butter_robot": "Butter Robot",
+  "entity.rick_and_morty.butter_robot": "Butter Robot",
+  "subtitles.rick_and_morty.butter_robot_voice": "Robot asks about its purpose",
+  "itemGroup.rick_and_morty.main": "Rick and Morty Gadgets",
+  "subtitles.rick_and_morty.portal_voice": "Portal system confirms the destination"
 }

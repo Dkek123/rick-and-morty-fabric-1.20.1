@@ -2,12 +2,11 @@ package dev.dkk.rickmorty.client;
 
 import dev.dkk.rickmorty.entity.ModEntities;
 import dev.dkk.rickmorty.network.ModNetworking;
-import dev.dkk.rickmorty.screen.PortalScreen;
 import dev.dkk.rickmorty.screen.MeeseeksScreen;
+import dev.dkk.rickmorty.screen.PortalScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.network.PacketByteBuf;
 
 import java.util.ArrayList;
@@ -17,10 +16,13 @@ public class RickAndMortyClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(ModEntities.MEESEEKS, MeeseeksRenderer::new);
+        EntityRendererRegistry.register(ModEntities.PORTAL_GATE, PortalGateRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BUTTER_ROBOT, ButterRobotRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(ModNetworking.OPEN_PORTAL_SCREEN, (client, handler, buf, responseSender) -> {
             PortalPacket packet = readPoints(buf);
-            client.execute(() -> client.setScreen(new PortalScreen(packet.points(), packet.selected())));
+            client.execute(() -> client.setScreen(new PortalScreen(packet.points(), packet.selected(),
+                    packet.dimension(), packet.x(), packet.y(), packet.z())));
         });
 
         ClientPlayNetworking.registerGlobalReceiver(ModNetworking.OPEN_MEESEEKS_SCREEN, (client, handler, buf, responseSender) -> {
@@ -37,8 +39,13 @@ public class RickAndMortyClient implements ClientModInitializer {
             points.add(new PortalScreen.PointView(buf.readString(64), buf.readString(128),
                     buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat()));
         }
-        return new PortalPacket(points, selected);
+        String dimension = buf.readString(128);
+        double x = buf.readDouble();
+        double y = buf.readDouble();
+        double z = buf.readDouble();
+        return new PortalPacket(points, selected, dimension, x, y, z);
     }
 
-    private record PortalPacket(List<PortalScreen.PointView> points, int selected) { }
+    private record PortalPacket(List<PortalScreen.PointView> points, int selected,
+                                String dimension, double x, double y, double z) { }
 }

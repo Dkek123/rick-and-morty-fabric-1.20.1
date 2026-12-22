@@ -1,6 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "rick_and_morty:block/meeseeks_box"
+    "particle": "rick_and_morty:block/meeseeks_box_side",
+    "down": "rick_and_morty:block/meeseeks_box_bottom",
+    "up": "rick_and_morty:block/meeseeks_box_top",
+    "north": "rick_and_morty:block/meeseeks_box_front",
+    "south": "rick_and_morty:block/meeseeks_box_side",
+    "east": "rick_and_morty:block/meeseeks_box_side",
+    "west": "rick_and_morty:block/meeseeks_box_side"
   }
 }

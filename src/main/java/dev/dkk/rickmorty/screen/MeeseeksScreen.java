@@ -9,6 +9,15 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class MeeseeksScreen extends Screen {
+    private static final String[] COMMANDS = {
+            "Добывать дерево", "Собрать урожай", "Охранять меня",
+            "Собрать вещи", "Добыть руду", "Следовать за мной",
+            "Принести еду", "Подлечить меня", "Потанцевать!"
+    };
+    private static final String[] COMPACT_COMMANDS = {
+            "Дерево", "Урожай", "Охрана", "Вещи", "Руда", "Следуй за мной",
+            "Еда", "Лечение", "Танец"
+    };
     private final int entityId;
     private int panelX, panelY, panelW, panelH;
 
@@ -19,22 +28,37 @@ public class MeeseeksScreen extends Screen {
 
     @Override
     protected void init() {
-        panelW = Math.max(180, Math.min(300, width - 16));
-        panelH = Math.max(160, Math.min(190, height - 16));
+        panelW = Math.max(1, Math.min(360, width - 8));
+        panelH = Math.max(1, Math.min(330, height - 8));
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
-        String[] labels = {"Добывать дерево", "Собрать урожай", "Охранять меня", "Собрать вещи"};
-        for (int i = 0; i < labels.length; i++) {
+        boolean compact = panelW < 320 || panelH < 240;
+        int columns = panelW >= 140 ? 2 : 1;
+        int buttonGap = compact ? 4 : 5;
+        int innerWidth = Math.max(1, panelW - 24);
+        int buttonWidth = columns == 2 ? Math.max(1, (innerWidth - buttonGap) / 2) : innerWidth;
+        int rowHeight = compact ? 18 : 24;
+        int buttonHeight = compact ? 16 : 21;
+        int top = panelY + (compact ? 31 : 40);
+        for (int i = 0; i < COMMANDS.length; i++) {
             final int command = i;
-            addDrawableChild(ButtonWidget.builder(Text.literal(labels[i]), b -> sendCommand(command))
-                    .dimensions(panelX + 14, panelY + 34 + i * 25, panelW - 28, 22).build());
+            int column = columns == 2 ? i % 2 : 0;
+            int row = columns == 2 ? i / 2 : i;
+            int x = panelX + 12 + column * (buttonWidth + buttonGap);
+            int y = top + row * rowHeight;
+            if (y + buttonHeight > panelY + panelH - 24) break;
+            String label = compact ? COMPACT_COMMANDS[i] : COMMANDS[i];
+            addDrawableChild(ButtonWidget.builder(Text.literal(label), button -> sendCommand(command))
+                    .dimensions(x, y, buttonWidth, buttonHeight).build());
         }
-        addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close())
-                .dimensions(panelX + panelW - 80, panelY + panelH - 24, 66, 18).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), button -> close())
+                .dimensions(panelX + Math.max(4, panelW - 78), panelY + panelH - 21, Math.min(70, Math.max(1, panelW - 8)), 16).build());
     }
 
     private void sendCommand(int command) {
-        var buf = PacketByteBufs.create(); buf.writeVarInt(entityId); buf.writeVarInt(command);
+        var buf = PacketByteBufs.create();
+        buf.writeVarInt(entityId);
+        buf.writeVarInt(command);
         ClientPlayNetworking.send(ModNetworking.MEESEEKS_COMMAND, buf);
         close();
     }
@@ -42,11 +66,14 @@ public class MeeseeksScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context);
-        context.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xEE09232C);
+        context.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xF20A1A26);
         context.fill(panelX, panelY, panelX + panelW, panelY + 3, 0xFF35E2D0);
         context.fill(panelX, panelY, panelX + 3, panelY + panelH, 0xFF35E2D0);
         context.fill(panelX + panelW - 3, panelY, panelX + panelW, panelY + panelH, 0xFF35E2D0);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("I'M MISTER MEESEEKS!"), width / 2, panelY + 14, 0xFF69F5EC);
+        context.fill(panelX, panelY + panelH - 3, panelX + panelW, panelY + panelH, 0xFF35E2D0);
+        boolean compact = panelW < 320 || panelH < 240;
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(panelW < 220 ? "MEESEEKS" : "I'M MISTER MEESEEKS!"), width / 2, panelY + (compact ? 7 : 14), 0xFF69F5EC);
+        if (!compact) context.drawCenteredTextWithShadow(textRenderer, Text.literal("Что мне сделать?"), width / 2, panelY + 27, 0xFFB8E8E8);
         super.render(context, mouseX, mouseY, delta);
     }
 
