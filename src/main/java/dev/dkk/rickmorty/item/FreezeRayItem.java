@@ -26,7 +26,7 @@ import java.util.Optional;
 public class FreezeRayItem extends Item {
     private static final double RANGE = 24.0D;
     private static final int MAX_FIRE_TICKS = 80;
-    private static final int OVERHEAT_TICKS = 80;
+    private static final int OVERHEAT_TICKS = 40;
 
     public FreezeRayItem(Settings settings) { super(settings); }
 
@@ -34,8 +34,7 @@ public class FreezeRayItem extends Item {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         user.setCurrentHand(hand);
-        if (!world.isClient) world.playSound(null, user.getBlockPos(), ModSounds.FREEZE_BEAM,
-                SoundCategory.PLAYERS, 0.85F, 1.0F);
+        if (!world.isClient) user.playSound(ModSounds.FREEZE_BEAM, 0.9F, 1.0F);
         return TypedActionResult.consume(stack);
     }
 
@@ -102,7 +101,13 @@ public class FreezeRayItem extends Item {
     }
 
     @Override
-    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
+    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
         if (user instanceof PlayerEntity player) player.getItemCooldownManager().set(this, OVERHEAT_TICKS);
+        return stack;
+    }
+
+    @Override
+    public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
+        if (user instanceof PlayerEntity player) player.getItemCooldownManager().set(this, 40);
     }
 }

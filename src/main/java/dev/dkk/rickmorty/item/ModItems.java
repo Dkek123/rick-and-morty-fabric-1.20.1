@@ -24,11 +24,10 @@ public final class ModItems {
     public static final GuidebookItem GUIDEBOOK = register("guidebook", new GuidebookItem(new Item.Settings().maxCount(1)));
     public static final ChaosControllerItem CHAOS_CONTROLLER = register("chaos_controller", new ChaosControllerItem(new Item.Settings().maxCount(1)));
     public static final SingularityGrenadeItem SINGULARITY_GRENADE = register("singularity_grenade", new SingularityGrenadeItem(new Item.Settings().maxCount(16)));
-    public static final PortalStabilizerItem PORTAL_STABILIZER = register("portal_stabilizer", new PortalStabilizerItem(new Item.Settings().maxCount(1)));
-    public static final RiftCoreItem RIFT_CORE = register("rift_core", new RiftCoreItem(new Item.Settings().maxCount(16)));
     public static final Item RIFT_STALKER_EGG = register("rift_stalker_spawn_egg", new net.minecraft.item.SpawnEggItem(ModEntities.RIFT_STALKER, 0x24364e, 0x89ff49, new Item.Settings()));
     public static final Item CRONENBERG_EGG = register("cronenberg_brute_spawn_egg", new net.minecraft.item.SpawnEggItem(ModEntities.CRONENBERG_BRUTE, 0x8e3549, 0xffbe4c, new Item.Settings()));
     public static final Item VOID_LEECH_EGG = register("void_leech_spawn_egg", new net.minecraft.item.SpawnEggItem(ModEntities.VOID_LEECH, 0x32265d, 0x40f2e5, new Item.Settings()));
+    public static final CronenbergMutagenItem CRONENBERG_MUTAGEN = register("cronenberg_mutagen", new CronenbergMutagenItem(new Item.Settings().maxCount(16)));
 
     public static final ItemGroup ITEM_GROUP = Registry.register(Registries.ITEM_GROUP, ModIds.id("rick_and_morty"),
             FabricItemGroup.builder()
@@ -46,11 +45,10 @@ public final class ModItems {
                         entries.add(GUIDEBOOK);
                         entries.add(CHAOS_CONTROLLER);
                         entries.add(SINGULARITY_GRENADE);
-                        entries.add(PORTAL_STABILIZER);
-                        entries.add(RIFT_CORE);
                         entries.add(RIFT_STALKER_EGG);
                         entries.add(CRONENBERG_EGG);
                         entries.add(VOID_LEECH_EGG);
+                        entries.add(CRONENBERG_MUTAGEN);
                         entries.add(ModBlocks.MEESEEKS_BOX_ITEM);
                     })
                     .build());
