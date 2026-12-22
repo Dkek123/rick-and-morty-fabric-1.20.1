@@ -276,7 +276,7 @@ public class MeeseeksEntity extends PathAwareEntity {
 
         double distance = squaredDistanceTo(tunnelNextPos.getX() + 0.5D,
                 tunnelNextPos.getY(), tunnelNextPos.getZ() + 0.5D);
-        if (distance > 1.8D) {
+        if (distance > 0.45D) {
             if (repathCooldown <= 0 || getNavigation().isIdle()) {
                 getNavigation().startMovingTo(tunnelNextPos.getX() + 0.5D,
                         tunnelNextPos.getY(), tunnelNextPos.getZ() + 0.5D, 1.05D);
