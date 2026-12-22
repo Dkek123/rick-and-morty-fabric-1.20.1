@@ -216,7 +216,7 @@ public class MeeseeksEntity extends PathAwareEntity {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
+    public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         if (ownerUuid != null) nbt.putUuid("Owner", ownerUuid);
         nbt.putString("Task", task.name());
@@ -224,7 +224,7 @@ public class MeeseeksEntity extends PathAwareEntity {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
+    public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         if (nbt.containsUuid("Owner")) ownerUuid = nbt.getUuid("Owner");
         try { task = Task.valueOf(nbt.getString("Task")); } catch (IllegalArgumentException ignored) { task = Task.IDLE; }
