@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IEI",
+    " G ",
+    "R R"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "G": {
+      "item": "minecraft:emerald"
+    },
+    "R": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "item": "rick_and_morty:portal_gun",
+    "count": 1
+  }
+}
