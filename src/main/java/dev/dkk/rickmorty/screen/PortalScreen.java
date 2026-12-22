@@ -21,7 +21,10 @@ public class PortalScreen extends Screen {
     private final double currentX, currentY, currentZ;
     private final int requestedFirstIndex;
     private TextFieldWidget nameField;
-    private TextFieldWidget xField, yField, zField, dimensionField;
+    private TextFieldWidget xField, yField, zField;
+    private int dimensionIndex;
+    private static final String[] DIMENSION_IDS = {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"};
+    private static final String[] DIMENSION_NAMES = {"Обычный мир", "Незер", "Энд"};
     private int panelX, panelY, panelW, panelH;
     private int firstIndex;
     private int pageSize = 1;
@@ -68,12 +71,12 @@ public class PortalScreen extends Screen {
         zField = coordinateField("Z", currentZ, panelX + left + (coordinateWidth + gap) * 2, coordinateY, coordinateWidth, fieldHeight);
 
         int dimensionY = compact ? panelY + 70 : panelY + 93;
-        dimensionField = new TextFieldWidget(textRenderer, panelX + left, dimensionY, innerWidth,
-                fieldHeight, Text.literal("Измерение"));
-        dimensionField.setMaxLength(128);
-        dimensionField.setText(currentDimension);
-        dimensionField.setPlaceholder(Text.literal("minecraft:overworld / minecraft:the_nether / minecraft:the_end"));
-        addDrawableChild(dimensionField);
+        dimensionIndex = 0;
+        for (int i = 0; i < DIMENSION_IDS.length; i++) if (DIMENSION_IDS[i].equals(currentDimension)) dimensionIndex = i;
+        addDrawableChild(ButtonWidget.builder(dimensionLabel(), button -> {
+            dimensionIndex = (dimensionIndex + 1) % DIMENSION_IDS.length;
+            button.setMessage(dimensionLabel());
+        }).dimensions(panelX + left, dimensionY, innerWidth, fieldHeight).build());
 
         int saveY = compact ? panelY + 91 : panelY + 118;
         addDrawableChild(ButtonWidget.builder(Text.literal("СОХРАНИТЬ КООРДИНАТЫ"), button -> saveCoordinates())
@@ -128,17 +131,19 @@ public class PortalScreen extends Screen {
         return field;
     }
 
+    private Text dimensionLabel() { return Text.literal("МИР НАЗНАЧЕНИЯ: " + DIMENSION_NAMES[dimensionIndex] + "  ›"); }
+
     private String compact(double value) {
         return String.format(Locale.ROOT, "%.1f", value);
     }
 
     private void saveCoordinates() {
         try {
-            String dimension = dimensionField.getText().trim();
+            String dimension = DIMENSION_IDS[dimensionIndex];
             double x = Double.parseDouble(xField.getText().trim().replace(',', '.'));
             double y = Double.parseDouble(yField.getText().trim().replace(',', '.'));
             double z = Double.parseDouble(zField.getText().trim().replace(',', '.'));
-            if (dimension.isBlank() || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
+            if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
                 throw new IllegalArgumentException("invalid");
             }
             var buf = PacketByteBufs.create();
@@ -150,7 +155,7 @@ public class PortalScreen extends Screen {
             ClientPlayNetworking.send(ModNetworking.SAVE_PORTAL, buf);
         } catch (RuntimeException exception) {
             if (client != null && client.player != null) {
-                client.player.sendMessage(Text.literal("§cПроверь координаты и идентификатор измерения."), true);
+                client.player.sendMessage(Text.literal("§cПроверь значения X, Y и Z."), true);
             }
         }
     }
@@ -183,7 +188,7 @@ public class PortalScreen extends Screen {
         if (!compact) {
             context.drawTextWithShadow(textRenderer, Text.literal("Имя точки"), panelX + left, panelY + 32, 0xFF9AB7B3);
             context.drawTextWithShadow(textRenderer, Text.literal("X                 Y                 Z"), panelX + left, panelY + 58, 0xFF9AB7B3);
-            context.drawTextWithShadow(textRenderer, Text.literal("ИЗМЕРЕНИЕ (dimension id)"), panelX + left, panelY + 83, 0xFF9AB7B3);
+            context.drawTextWithShadow(textRenderer, Text.literal("ВЫБЕРИ ИЗМЕРЕНИЕ КНОПКОЙ НИЖЕ"), panelX + left, panelY + 83, 0xFF9AB7B3);
         } else {
             context.drawTextWithShadow(textRenderer, Text.literal("X                 Y                 Z"), panelX + left, panelY + 37, 0xFF9AB7B3);
         }

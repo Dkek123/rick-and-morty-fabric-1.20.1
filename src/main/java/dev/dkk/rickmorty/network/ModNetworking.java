@@ -19,6 +19,7 @@ public final class ModNetworking {
     public static final Identifier DELETE_PORTAL = new Identifier("rick_and_morty", "delete_portal");
     public static final Identifier OPEN_MEESEEKS_SCREEN = new Identifier("rick_and_morty", "open_meeseeks_screen");
     public static final Identifier MEESEEKS_COMMAND = new Identifier("rick_and_morty", "meeseeks_command");
+    public static final Identifier OPEN_GUIDEBOOK = new Identifier("rick_and_morty", "open_guidebook");
 
     private ModNetworking() {}
 

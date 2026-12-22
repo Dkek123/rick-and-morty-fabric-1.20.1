@@ -20,6 +20,8 @@ public final class ModItems {
     public static final CableRemoteItem CABLE_REMOTE = register("cable_remote", new CableRemoteItem(new Item.Settings().maxCount(1)));
     public static final ButterItem BUTTER = register("butter", new ButterItem(new Item.Settings().maxCount(64)));
     public static final ButterRobotItem BUTTER_ROBOT = register("butter_robot", new ButterRobotItem(new Item.Settings().maxCount(1)));
+    public static final GuidebookItem GUIDEBOOK = register("guidebook", new GuidebookItem(new Item.Settings().maxCount(1)));
+    public static final ChaosControllerItem CHAOS_CONTROLLER = register("chaos_controller", new ChaosControllerItem(new Item.Settings().maxCount(1)));
 
     public static final ItemGroup ITEM_GROUP = Registry.register(Registries.ITEM_GROUP, ModIds.id("rick_and_morty"),
             FabricItemGroup.builder()
@@ -27,13 +29,15 @@ public final class ModItems {
                     .displayName(Text.translatable("itemGroup.rick_and_morty.main"))
                     .entries((context, entries) -> {
                         entries.add(PORTAL_GUN);
-                        entries.add(PORTAL_FLUID);
+                        // Legacy portal fluid remains registered for old saves; the gun no longer consumes it.
                         entries.add(MEGA_SEED);
                         entries.add(FREEZE_RAY);
                         entries.add(PLUMBUS);
                         entries.add(CABLE_REMOTE);
                         entries.add(BUTTER_ROBOT);
                         entries.add(BUTTER);
+                        entries.add(GUIDEBOOK);
+                        entries.add(CHAOS_CONTROLLER);
                         entries.add(ModBlocks.MEESEEKS_BOX_ITEM);
                     })
                     .build());

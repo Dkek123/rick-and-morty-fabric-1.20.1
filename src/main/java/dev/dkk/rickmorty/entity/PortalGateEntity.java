@@ -10,6 +10,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -50,6 +51,24 @@ public class PortalGateEntity extends Entity {
         this.ownerUuid = owner;
     }
 
+    public boolean isOwnedBy(UUID owner) { return ownerUuid != null && ownerUuid.equals(owner); }
+
+    public static void closeOwnedPortals(MinecraftServer server, UUID owner) {
+        if (server == null) return;
+        for (ServerWorld world : server.getWorlds()) {
+            Box allLoaded = new Box(-30_000_000.0D, world.getBottomY(), -30_000_000.0D,
+                    30_000_000.0D, world.getTopY(), 30_000_000.0D);
+            for (PortalGateEntity portal : world.getEntitiesByType(ModEntities.PORTAL_GATE,
+                    allLoaded, candidate -> candidate.isOwnedBy(owner))) portal.closePortal();
+        }
+    }
+
+    private void closePortal() {
+        if (!getWorld().isClient) getWorld().playSound(null, getBlockPos(), ModSounds.PORTAL_CLOSE,
+                SoundCategory.PLAYERS, 0.75F, 1.0F);
+        discard();
+    }
+
     @Override
     protected void initDataTracker() { }
 
@@ -82,10 +101,8 @@ public class PortalGateEntity extends Entity {
         super.tick();
         lifeTicks++;
         if (getWorld().isClient) return;
-        if (!(getWorld() instanceof ServerWorld source) || lifeTicks >= 200) {
-            discard();
-            return;
-        }
+        if (!(getWorld() instanceof ServerWorld source)) { discard(); return; }
+        if (lifeTicks >= 200) { closePortal(); return; }
 
         spawnRimParticles(source);
         if (lifeTicks < 24) return;
@@ -105,16 +122,10 @@ public class PortalGateEntity extends Entity {
             if (depth > 0.82D || horizontal > 0.78D || Math.abs(offset.y) > 1.10D) continue;
 
             Identifier id = Identifier.tryParse(destinationDimension);
-            if (id == null) {
-                discard();
-                return;
-            }
+            if (id == null) { closePortal(); return; }
             RegistryKey<World> key = RegistryKey.of(RegistryKeys.WORLD, id);
             ServerWorld destination = source.getServer().getWorld(key);
-            if (destination == null) {
-                discard();
-                return;
-            }
+            if (destination == null) { closePortal(); return; }
 
             source.playSound(null, getBlockPos(), ModSounds.PORTAL_TRAVEL, SoundCategory.PLAYERS, 0.9F, 1.0F);
             if (candidate instanceof ServerPlayerEntity player) {
@@ -125,7 +136,7 @@ public class PortalGateEntity extends Entity {
                 Entity moved = candidate.moveToWorld(destination);
                 if (moved != null) moved.refreshPositionAndAngles(destinationX, destinationY, destinationZ, destinationYaw, destinationPitch);
             }
-            discard();
+            closePortal();
             return;
         }
     }

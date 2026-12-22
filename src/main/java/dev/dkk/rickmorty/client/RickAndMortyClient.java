@@ -3,6 +3,7 @@ package dev.dkk.rickmorty.client;
 import dev.dkk.rickmorty.entity.ModEntities;
 import dev.dkk.rickmorty.network.ModNetworking;
 import dev.dkk.rickmorty.screen.MeeseeksScreen;
+import dev.dkk.rickmorty.screen.GuidebookScreen;
 import dev.dkk.rickmorty.screen.PortalScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -24,6 +25,9 @@ public class RickAndMortyClient implements ClientModInitializer {
             client.execute(() -> client.setScreen(new PortalScreen(packet.points(), packet.selected(),
                     packet.dimension(), packet.x(), packet.y(), packet.z())));
         });
+
+        ClientPlayNetworking.registerGlobalReceiver(ModNetworking.OPEN_GUIDEBOOK, (client, handler, buf, responseSender) ->
+                client.execute(() -> client.setScreen(new GuidebookScreen())));
 
         ClientPlayNetworking.registerGlobalReceiver(ModNetworking.OPEN_MEESEEKS_SCREEN, (client, handler, buf, responseSender) -> {
             int entityId = buf.readVarInt();
