@@ -141,7 +141,11 @@ public class PortalScreen extends Screen {
         return field;
     }
 
-    private Text dimensionLabel() { return Text.literal("МИР НАЗНАЧЕНИЯ: " + DIMENSION_NAMES[dimensionIndex] + "  ›"); }
+    private Text dimensionButtonLabel(int index, boolean compact) {
+        String[] shortNames = {"МИР", "НЕЗЕР", "ЭНД"};
+        return Text.literal((dimensionIndex == index ? "✓ " : "") +
+                (compact ? shortNames[index] : DIMENSION_NAMES[index]));
+    }
 
     private String compact(double value) {
         return String.format(Locale.ROOT, "%.1f", value);
