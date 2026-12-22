@@ -28,6 +28,13 @@ public class SingularityGrenadeItem extends Item {
     public SingularityGrenadeItem(Settings settings) { super(settings); }
 
     @Override
+    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+        tooltip.add(Text.literal("§7Стягивает существ к точке прицела"));
+        tooltip.add(Text.literal("§7Гравитация действует даже сквозь стены"));
+        tooltip.add(Text.literal("§8Перезарядка: 4 секунды"));
+    }
+
+    @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         if (world.isClient) return TypedActionResult.success(stack, true);
@@ -61,10 +68,9 @@ public class SingularityGrenadeItem extends Item {
                 42, 0.9D, 0.9D, 0.9D, 0.12D);
         serverWorld.spawnParticles(ParticleTypes.END_ROD, center.x, center.y, center.z,
                 22, 0.45D, 0.45D, 0.45D, 0.06D);
-        world.playSound(null, BlockPos.ofFloored(center), ModSounds.RIFT_IMPLOSION,
-                SoundCategory.PLAYERS, 1.0F, 0.92F);
+        user.playSound(ModSounds.RIFT_IMPLOSION, 1.1F, 0.92F);
         user.sendMessage(Text.literal("§5Сингулярность схлопнулась. Затянуто целей: §f" + pulled), true);
-        user.getItemCooldownManager().set(this, 20 * 15);
+        user.getItemCooldownManager().set(this, 20 * 4);
         return TypedActionResult.success(stack, false);
     }
 }
