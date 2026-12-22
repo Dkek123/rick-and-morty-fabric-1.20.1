@@ -12,12 +12,16 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 
-/** One double-sided quad; animation samples a single frame from the vertical strip. */
+/** Single quad with a fully opaque vortex core and transparent cutout only outside the rift ring. */
 public class PortalGateRenderer extends EntityRenderer<PortalGateEntity> {
     private static final Identifier TEXTURE = ModIds.id("textures/entity/portal_gate.png");
     private static final int FRAMES = 8;
     private static final int FRAME_TICKS = 3;
-    public PortalGateRenderer(EntityRendererFactory.Context context) { super(context); this.shadowRadius = 0.0F; }
+
+    public PortalGateRenderer(EntityRendererFactory.Context context) {
+        super(context);
+        shadowRadius = 0.0F;
+    }
 
     @Override
     public void render(PortalGateEntity entity, float yaw, float tickDelta, MatrixStack matrices,
@@ -25,23 +29,33 @@ public class PortalGateRenderer extends EntityRenderer<PortalGateEntity> {
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-entity.getYaw()));
         matrices.translate(0.0D, 1.18D, 0.0D);
+
         int frame = Math.floorMod(entity.age + (int)(tickDelta * 20.0F), FRAMES * FRAME_TICKS) / FRAME_TICKS;
         float vTop = frame / (float) FRAMES;
         float vBottom = (frame + 1) / (float) FRAMES;
         VertexConsumer vertices = vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(TEXTURE));
         MatrixStack.Entry entry = matrices.peek();
-        float w = 0.82F, h = 1.17F;
-        draw(vertices, entry, -w, -h, 0, 0, vBottom, light);
-        draw(vertices, entry,  w, -h, 0, 1, vBottom, light);
-        draw(vertices, entry,  w,  h, 0, 1, vTop, light);
-        draw(vertices, entry, -w,  h, 0, 0, vTop, light);
+        float halfWidth = 0.82F;
+        float halfHeight = 1.17F;
+
+        draw(vertices, entry, -halfWidth, -halfHeight, 0.0F, 0.0F, vBottom, light);
+        draw(vertices, entry, halfWidth, -halfHeight, 0.0F, 1.0F, vBottom, light);
+        draw(vertices, entry, halfWidth, halfHeight, 0.0F, 1.0F, vTop, light);
+        draw(vertices, entry, -halfWidth, halfHeight, 0.0F, 0.0F, vTop, light);
         matrices.pop();
     }
 
-    private static void draw(VertexConsumer c, MatrixStack.Entry e, float x,float y,float z,float u,float v,int light) {
-        c.vertex(e.getPositionMatrix(),x,y,z).color(255,255,255,255).texture(u,v)
-                .overlay(OverlayTexture.DEFAULT_UV).light(light)
-                .normal(e.getNormalMatrix(),0,0,1).next();
+    private static void draw(VertexConsumer consumer, MatrixStack.Entry entry,
+                             float x, float y, float z, float u, float v, int light) {
+        consumer.vertex(entry.getPositionMatrix(), x, y, z)
+                .color(255, 255, 255, 255)
+                .texture(u, v)
+                .overlay(OverlayTexture.DEFAULT_UV)
+                .light(light)
+                .normal(entry.getNormalMatrix(), 0.0F, 0.0F, 1.0F)
+                .next();
     }
-    @Override public Identifier getTexture(PortalGateEntity entity) { return TEXTURE; }
+
+    @Override
+    public Identifier getTexture(PortalGateEntity entity) { return TEXTURE; }
 }

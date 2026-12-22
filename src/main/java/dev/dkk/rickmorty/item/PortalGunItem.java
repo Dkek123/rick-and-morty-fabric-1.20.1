@@ -46,7 +46,6 @@ public class PortalGunItem extends Item {
         if (!world.spawnEntity(portal)) return TypedActionResult.fail(stack);
 
         world.playSound(null, user.getBlockPos(), ModSounds.PORTAL_OPEN, SoundCategory.PLAYERS, 0.95F, 1.0F);
-        world.playSound(null, user.getBlockPos(), ModSounds.PORTAL_VOICE, SoundCategory.PLAYERS, 0.65F, 1.0F);
         player.getItemCooldownManager().set(this, 8);
         return TypedActionResult.success(stack, false);
     }

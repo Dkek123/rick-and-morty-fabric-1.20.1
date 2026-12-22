@@ -25,8 +25,8 @@ import java.util.Optional;
 /** Continuous cryogenic beam: hold right mouse button, then the emitter overheats. */
 public class FreezeRayItem extends Item {
     private static final double RANGE = 24.0D;
-    private static final int MAX_FIRE_TICKS = 200;
-    private static final int OVERHEAT_TICKS = 100;
+    private static final int MAX_FIRE_TICKS = 80;
+    private static final int OVERHEAT_TICKS = 80;
 
     public FreezeRayItem(Settings settings) { super(settings); }
 

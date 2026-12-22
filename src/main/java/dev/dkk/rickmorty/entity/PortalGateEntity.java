@@ -59,8 +59,14 @@ public class PortalGateEntity extends Entity {
             Box allLoaded = new Box(-30_000_000.0D, world.getBottomY(), -30_000_000.0D,
                     30_000_000.0D, world.getTopY(), 30_000_000.0D);
             for (PortalGateEntity portal : world.getEntitiesByType(ModEntities.PORTAL_GATE,
-                    allLoaded, candidate -> candidate.isOwnedBy(owner))) portal.closePortal();
+                    allLoaded, candidate -> candidate.isOwnedBy(owner))) portal.discard();
         }
+    }
+
+    public boolean stabilize(int extraTicks) {
+        if (isRemoved() || lifeTicks >= 200) return false;
+        lifeTicks = Math.max(-1200, lifeTicks - Math.max(0, extraTicks));
+        return true;
     }
 
     private void closePortal() {
@@ -136,7 +142,8 @@ public class PortalGateEntity extends Entity {
                 Entity moved = candidate.moveToWorld(destination);
                 if (moved != null) moved.refreshPositionAndAngles(destinationX, destinationY, destinationZ, destinationYaw, destinationPitch);
             }
-            closePortal();
+            // Passing through consumes the gate, but must not layer the close voice over the travel sound.
+            discard();
             return;
         }
     }

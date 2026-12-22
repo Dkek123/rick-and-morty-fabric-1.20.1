@@ -23,8 +23,13 @@ public class PortalScreen extends Screen {
     private TextFieldWidget nameField;
     private TextFieldWidget xField, yField, zField;
     private int dimensionIndex;
-    private static final String[] DIMENSION_IDS = {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"};
-    private static final String[] DIMENSION_NAMES = {"Обычный мир", "Незер", "Энд"};
+    private static final String[] DIMENSION_IDS = {
+            "minecraft:overworld", "minecraft:the_nether", "minecraft:the_end",
+            "rick_and_morty:citadel_fringe", "rick_and_morty:cronenberg_wastes"
+    };
+    private static final String[] DIMENSION_NAMES = {
+            "Обычный мир", "Незер", "Энд", "Окраина Цитадели", "Кроненбергские пустоши"
+    };
     private int panelX, panelY, panelW, panelH;
     private int firstIndex;
     private int pageSize = 1;
@@ -73,9 +78,9 @@ public class PortalScreen extends Screen {
         int dimensionY = compact ? panelY + 70 : panelY + 93;
         dimensionIndex = 0;
         for (int i = 0; i < DIMENSION_IDS.length; i++) if (DIMENSION_IDS[i].equals(currentDimension)) dimensionIndex = i;
-        int worldGap = 3;
-        int worldButtonWidth = Math.max(1, (innerWidth - worldGap * 2) / 3);
-        final ButtonWidget[] worldButtons = new ButtonWidget[3];
+        int worldGap = 2;
+        int worldButtonWidth = Math.max(1, (innerWidth - worldGap * (DIMENSION_IDS.length - 1)) / DIMENSION_IDS.length);
+        final ButtonWidget[] worldButtons = new ButtonWidget[DIMENSION_IDS.length];
         for (int i = 0; i < DIMENSION_IDS.length; i++) {
             final int selectedWorld = i;
             worldButtons[i] = ButtonWidget.builder(dimensionButtonLabel(i, compact), button -> {
@@ -142,7 +147,7 @@ public class PortalScreen extends Screen {
     }
 
     private Text dimensionButtonLabel(int index, boolean compact) {
-        String[] shortNames = {"МИР", "НЕЗЕР", "ЭНД"};
+        String[] shortNames = {"МИР", "НЕЗ", "ЭНД", "ЦИТ", "КРОН"};
         return Text.literal((dimensionIndex == index ? "✓ " : "") +
                 (compact ? shortNames[index] : DIMENSION_NAMES[index]));
     }
@@ -185,6 +190,8 @@ public class PortalScreen extends Screen {
         if (dimension.endsWith("overworld")) return "МИР";
         if (dimension.endsWith("the_nether")) return "НЕЗЕР";
         if (dimension.endsWith("the_end")) return "ЭНД";
+        if (dimension.endsWith("citadel_fringe")) return "ЦИТ";
+        if (dimension.endsWith("cronenberg_wastes")) return "КРОН";
         return dimension;
     }
 

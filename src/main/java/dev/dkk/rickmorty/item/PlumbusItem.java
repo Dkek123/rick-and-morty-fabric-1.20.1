@@ -32,7 +32,7 @@ public class PlumbusItem extends Item {
             }
             world.playSound(null, user.getBlockPos(), ModSounds.PLUMBUS_USE, SoundCategory.PLAYERS, 0.8F, 1.0F);
             user.sendMessage(Text.literal("§dПламбус настроил твои базовые параметры. Понятно? Никому не понятно."), true);
-            user.getItemCooldownManager().set(this, 20 * 45);
+            user.getItemCooldownManager().set(this, 20 * 12);
         }
         return TypedActionResult.success(stack, world.isClient);
     }

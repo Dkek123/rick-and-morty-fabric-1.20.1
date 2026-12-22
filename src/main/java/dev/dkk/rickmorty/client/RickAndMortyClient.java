@@ -1,6 +1,8 @@
 package dev.dkk.rickmorty.client;
 
 import dev.dkk.rickmorty.entity.ModEntities;
+import dev.dkk.rickmorty.client.RiftMobModel;
+import dev.dkk.rickmorty.client.RiftMobRenderer;
 import dev.dkk.rickmorty.network.ModNetworking;
 import dev.dkk.rickmorty.screen.MeeseeksScreen;
 import dev.dkk.rickmorty.screen.GuidebookScreen;
@@ -8,6 +10,7 @@ import dev.dkk.rickmorty.screen.PortalScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.network.PacketByteBuf;
 
 import java.util.ArrayList;
@@ -19,6 +22,10 @@ public class RickAndMortyClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.MEESEEKS, MeeseeksRenderer::new);
         EntityRendererRegistry.register(ModEntities.PORTAL_GATE, PortalGateRenderer::new);
         EntityRendererRegistry.register(ModEntities.BUTTER_ROBOT, ButterRobotRenderer::new);
+        EntityModelLayerRegistry.registerModelLayer(RiftMobModel.LAYER, RiftMobModel::getTexturedModelData);
+        EntityRendererRegistry.register(ModEntities.RIFT_STALKER, RiftMobRenderer::new);
+        EntityRendererRegistry.register(ModEntities.CRONENBERG_BRUTE, RiftMobRenderer::new);
+        EntityRendererRegistry.register(ModEntities.VOID_LEECH, RiftMobRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(ModNetworking.OPEN_PORTAL_SCREEN, (client, handler, buf, responseSender) -> {
             PortalPacket packet = readPoints(buf);

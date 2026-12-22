@@ -36,7 +36,7 @@ public class ButterRobotItem extends Item {
         robot.setOwner(user.getUuid());
         world.spawnEntity(robot);
         world.playSound(null, user.getBlockPos(), ModSounds.BUTTER_ROBOT, SoundCategory.PLAYERS, 0.9F, 1.0F);
-        user.getItemCooldownManager().set(this, 20 * 60);
+        user.getItemCooldownManager().set(this, 20 * 15);
         return TypedActionResult.success(stack, false);
     }
 }

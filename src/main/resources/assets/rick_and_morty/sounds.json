@@ -2,8 +2,8 @@
   "portal_open": {
     "sounds": [
       {
-        "name": "rick_and_morty:portal_open",
-        "volume": 1,
+        "name": "minecraft:block.portal.trigger",
+        "volume": 0.92,
         "pitch": 1
       }
     ],
@@ -12,8 +12,8 @@
   "portal_travel": {
     "sounds": [
       {
-        "name": "rick_and_morty:portal_travel",
-        "volume": 1,
+        "name": "minecraft:block.portal.travel",
+        "volume": 0.72,
         "pitch": 1
       }
     ],
@@ -22,28 +22,18 @@
   "portal_close": {
     "sounds": [
       {
-        "name": "rick_and_morty:portal_travel",
-        "volume": 1,
-        "pitch": 1
+        "name": "minecraft:block.respawn_anchor.deplete",
+        "volume": 0.8,
+        "pitch": 0.9
       }
     ],
     "subtitle": "subtitles.rick_and_morty.portal_close"
   },
-  "portal_voice": {
-    "sounds": [
-      {
-        "name": "rick_and_morty:portal_voice",
-        "volume": 0.8,
-        "pitch": 1
-      }
-    ],
-    "subtitle": "subtitles.rick_and_morty.portal_voice"
-  },
   "meeseeks_spawn": {
     "sounds": [
       {
-        "name": "rick_and_morty:meeseeks_spawn",
-        "volume": 1,
+        "name": "minecraft:entity.evoker.prepare_summon",
+        "volume": 0.95,
         "pitch": 1
       }
     ],
@@ -52,8 +42,8 @@
   "meeseeks_finish": {
     "sounds": [
       {
-        "name": "rick_and_morty:meeseeks_finish",
-        "volume": 1,
+        "name": "minecraft:entity.villager.celebrate",
+        "volume": 0.9,
         "pitch": 1
       }
     ],
@@ -62,9 +52,9 @@
   "freeze_beam": {
     "sounds": [
       {
-        "name": "rick_and_morty:freeze_beam",
-        "volume": 0.9,
-        "pitch": 1
+        "name": "minecraft:entity.snowball.throw",
+        "volume": 0.8,
+        "pitch": 0.72
       }
     ],
     "subtitle": "subtitles.rick_and_morty.freeze_beam"
@@ -72,9 +62,9 @@
   "plumbus_use": {
     "sounds": [
       {
-        "name": "rick_and_morty:plumbus_use",
-        "volume": 0.9,
-        "pitch": 1
+        "name": "minecraft:block.enchantment_table.use",
+        "volume": 0.75,
+        "pitch": 1.25
       }
     ],
     "subtitle": "subtitles.rick_and_morty.plumbus_use"
@@ -82,9 +72,9 @@
   "cable_remote": {
     "sounds": [
       {
-        "name": "rick_and_morty:cable_remote",
-        "volume": 0.9,
-        "pitch": 1
+        "name": "minecraft:block.note_block.pling",
+        "volume": 0.8,
+        "pitch": 1.65
       }
     ],
     "subtitle": "subtitles.rick_and_morty.cable_remote"
@@ -92,8 +82,8 @@
   "butter_robot_voice": {
     "sounds": [
       {
-        "name": "rick_and_morty:butter_robot_voice",
-        "volume": 0.8,
+        "name": "minecraft:entity.iron_golem.repair",
+        "volume": 0.85,
         "pitch": 1
       }
     ],
@@ -102,9 +92,9 @@
   "rick_oh_shit": {
     "sounds": [
       {
-        "name": "rick_and_morty:portal_voice",
+        "name": "minecraft:entity.villager.no",
         "volume": 1,
-        "pitch": 1
+        "pitch": 0.8
       }
     ],
     "subtitle": "subtitles.rick_and_morty.rick_oh_shit"
@@ -112,9 +102,9 @@
   "rick_god_damn": {
     "sounds": [
       {
-        "name": "rick_and_morty:portal_voice",
-        "volume": 1,
-        "pitch": 1
+        "name": "minecraft:entity.pillager.celebrate",
+        "volume": 0.9,
+        "pitch": 0.85
       }
     ],
     "subtitle": "subtitles.rick_and_morty.rick_god_damn"
@@ -122,8 +112,8 @@
   "rick_wubba": {
     "sounds": [
       {
-        "name": "rick_and_morty:meeseeks_finish",
-        "volume": 1,
+        "name": "minecraft:entity.player.levelup",
+        "volume": 0.9,
         "pitch": 1
       }
     ],
@@ -132,9 +122,9 @@
   "pickle_rick": {
     "sounds": [
       {
-        "name": "rick_and_morty:butter_robot_voice",
-        "volume": 1,
-        "pitch": 1
+        "name": "minecraft:entity.slime.attack",
+        "volume": 0.95,
+        "pitch": 0.7
       }
     ],
     "subtitle": "subtitles.rick_and_morty.pickle_rick"
@@ -142,9 +132,9 @@
   "get_schwifty": {
     "sounds": [
       {
-        "name": "rick_and_morty:cable_remote",
-        "volume": 1,
-        "pitch": 1
+        "name": "minecraft:block.note_block.bit",
+        "volume": 0.85,
+        "pitch": 0.85
       }
     ],
     "subtitle": "subtitles.rick_and_morty.get_schwifty"
@@ -152,7 +142,7 @@
   "meme_ne_skazhu": {
     "sounds": [
       {
-        "name": "rick_and_morty:portal_voice",
+        "name": "minecraft:entity.parrot.imitate.witch",
         "volume": 1,
         "pitch": 1
       }
@@ -162,11 +152,31 @@
   "meme_patrik_kapustochka": {
     "sounds": [
       {
-        "name": "rick_and_morty:plumbus_use",
-        "volume": 1,
-        "pitch": 1
+        "name": "minecraft:entity.parrot.imitate.slime",
+        "volume": 0.95,
+        "pitch": 0.9
       }
     ],
     "subtitle": "subtitles.rick_and_morty.meme_patrik_kapustochka"
+  },
+  "rift_implosion": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.sonic_boom",
+        "volume": 0.8,
+        "pitch": 0.88
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.rift_implosion"
+  },
+  "portal_stabilize": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "volume": 0.75,
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.rick_and_morty.portal_stabilize"
   }
 }

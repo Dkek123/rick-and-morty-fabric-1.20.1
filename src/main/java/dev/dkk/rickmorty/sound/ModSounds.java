@@ -7,7 +7,6 @@ import net.minecraft.sound.SoundEvent;
 
 public final class ModSounds {
     public static final SoundEvent PORTAL_OPEN = register("portal_open");
-    public static final SoundEvent PORTAL_VOICE = register("portal_voice");
     public static final SoundEvent PORTAL_TRAVEL = register("portal_travel");
     public static final SoundEvent PORTAL_CLOSE = register("portal_close");
     public static final SoundEvent MEESEEKS_SPAWN = register("meeseeks_spawn");
@@ -23,10 +22,14 @@ public final class ModSounds {
     public static final SoundEvent GET_SCHWIFTY = register("get_schwifty");
     public static final SoundEvent MEME_NE_SAY = register("meme_ne_skazhu");
     public static final SoundEvent MEME_PATRIK = register("meme_patrik_kapustochka");
+    public static final SoundEvent RIFT_IMPLOSION = register("rift_implosion");
+    public static final SoundEvent PORTAL_STABILIZE = register("portal_stabilize");
 
     private ModSounds() {}
+
     private static SoundEvent register(String path) {
         return Registry.register(Registries.SOUND_EVENT, ModIds.id(path), SoundEvent.of(ModIds.id(path)));
     }
-    public static void register() { }
+
+    public static void register() {}
 }

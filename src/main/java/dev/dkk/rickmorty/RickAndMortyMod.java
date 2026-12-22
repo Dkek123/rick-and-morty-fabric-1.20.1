@@ -7,6 +7,7 @@ import dev.dkk.rickmorty.network.ModNetworking;
 import dev.dkk.rickmorty.sound.ModSounds;
 import dev.dkk.rickmorty.world.MegaSeedTracker;
 import dev.dkk.rickmorty.world.ChaosEventManager;
+import dev.dkk.rickmorty.world.RiftMobSpawnRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.item.ItemStack;
 import net.fabricmc.api.ModInitializer;
@@ -26,9 +27,16 @@ public final class RickAndMortyMod implements ModInitializer {
         ModSounds.register();
         FabricDefaultAttributeRegistry.register(ModEntities.MEESEEKS, ModEntities.createMeeseeksAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.BUTTER_ROBOT, dev.dkk.rickmorty.entity.ButterRobotEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(ModEntities.RIFT_STALKER,
+                dev.dkk.rickmorty.entity.RiftHostileEntity.createRiftAttributes(34.0D, 0.33D, 7.0D, 36.0D));
+        FabricDefaultAttributeRegistry.register(ModEntities.CRONENBERG_BRUTE,
+                dev.dkk.rickmorty.entity.RiftHostileEntity.createRiftAttributes(120.0D, 0.22D, 13.0D, 40.0D));
+        FabricDefaultAttributeRegistry.register(ModEntities.VOID_LEECH,
+                dev.dkk.rickmorty.entity.RiftHostileEntity.createRiftAttributes(18.0D, 0.40D, 5.0D, 28.0D));
         ModNetworking.registerServer();
         MegaSeedTracker.register();
         ChaosEventManager.register();
+        RiftMobSpawnRegistry.register();
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             var player = handler.player;
             if (!player.getCommandTags().contains("rick_and_morty_guide_given")) {

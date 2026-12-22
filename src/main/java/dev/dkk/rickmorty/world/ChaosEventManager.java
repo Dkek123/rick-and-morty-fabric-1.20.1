@@ -1,13 +1,13 @@
 package dev.dkk.rickmorty.world;
 
+import dev.dkk.rickmorty.entity.ModEntities;
+import dev.dkk.rickmorty.entity.RiftHostileEntity;
 import dev.dkk.rickmorty.sound.ModSounds;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -22,13 +22,13 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import java.util.List;
 
-/** World-wide, opt-in multiverse incidents. One event occurs every 60 seconds. */
+/** Opt-in world events now use the mod's own rift creatures, not renamed vanilla mobs. */
 public final class ChaosEventManager {
     public static final String ENABLED_TAG = "rick_and_morty_chaos_enabled";
     private static long ticks;
     private ChaosEventManager() {}
 
-    public static boolean toggle(PlayerEntity player) {
+    public static boolean toggle(net.minecraft.entity.player.PlayerEntity player) {
         if (player.getCommandTags().contains(ENABLED_TAG)) {
             player.getCommandTags().remove(ENABLED_TAG);
             return false;
@@ -56,119 +56,133 @@ public final class ChaosEventManager {
     }
 
     private static void trigger(MinecraftServer server, ServerPlayerEntity p) {
-        ServerWorld w = p.getServerWorld();
-        switch (w.random.nextInt(8)) {
-            case 0 -> citadelRaid(server,p,w);
-            case 1 -> cronenbergBreach(server,p,w);
-            case 2 -> portalStorm(server,p,w);
-            case 3 -> schwiftyBroadcast(server,p,w);
-            case 4 -> pickleRickIncident(server,p,w);
-            case 5 -> treasureDrop(server,p,w);
-            case 6 -> patrikCabbage(server,p,w);
-            default -> secretCache(server,p,w);
+        ServerWorld world = p.getServerWorld();
+        switch (world.random.nextInt(8)) {
+            case 0 -> citadelRaid(server, p, world);
+            case 1 -> cronenbergBreach(server, p, world);
+            case 2 -> portalStorm(server, p, world);
+            case 3 -> schwiftyBroadcast(server, p, world);
+            case 4 -> pickleRickIncident(server, p, world);
+            case 5 -> treasureDrop(server, p, world);
+            case 6 -> patrikCabbage(server, p, world);
+            default -> secretCache(server, p, world);
         }
     }
 
-    private static void citadelRaid(MinecraftServer s, ServerPlayerEntity p, ServerWorld w) {
-        broadcast(s,"Совет Риков засёк твою пушку. Отряд зачистки уже здесь!");
-        w.playSound(null,p.getBlockPos(),ModSounds.RICK_OH_SHIT,SoundCategory.PLAYERS,1.0F,1.0F);
-        spawnEnemy(p,EntityType.PILLAGER,"Охотник Совета Риков",32,1.25);
-        spawnEnemy(p,EntityType.PILLAGER,"Охотник Совета Риков",32,1.25);
-        spawnEnemy(p,EntityType.VINDICATOR,"Каратель Цитадели",48,1.35);
-        spawnEnemy(p,EntityType.EVOKER,"Техник портальной полиции",36,1.05);
-        p.sendMessage(Text.literal("§cЦель: переживи рейд и забери снаряжение охотников."),false);
+    private static void citadelRaid(MinecraftServer server, ServerPlayerEntity player, ServerWorld world) {
+        broadcast(server, "СОВЕТ РИКОВ ЗАМЕТИЛ ТЕБЯ. ОТРЯД ЗАЧИСТКИ ВЫШЕЛ НА ОХОТУ.");
+        world.playSound(null, player.getBlockPos(), ModSounds.RICK_OH_SHIT, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        spawn(world, player, ModEntities.RIFT_STALKER, "Охотник Совета Риков", 3);
+        player.sendMessage(Text.literal("§cЦель: переживи охоту. С каждого охотника может выпасть Ядро Разлома."), false);
     }
 
-    private static void cronenbergBreach(MinecraftServer s,ServerPlayerEntity p,ServerWorld w) {
-        broadcast(s,"Кроненбергская мутация прорвала карантин. Не подпускай их!");
-        w.playSound(null,p.getBlockPos(),ModSounds.RICK_GOD_DAMN,SoundCategory.PLAYERS,0.9F,0.95F);
-        for(int i=0;i<6;i++) spawnEnemy(p,EntityType.ZOMBIE,"Кроненберг-мутант",30,1.35);
-        for(int i=0;i<2;i++) spawnEnemy(p,EntityType.SPIDER,"Мутировавший паук",26,1.45);
-        p.sendMessage(Text.literal("§cЦель: уничтожь мутантов и собери их добычу."),false);
+    private static void cronenbergBreach(MinecraftServer server, ServerPlayerEntity player, ServerWorld world) {
+        broadcast(server, "КРОНЕНБЕРГСКАЯ ЛАБОРАТОРИЯ ПРОРВАЛА КАРАНТИН. ОБРАЗЕЦ №09 НА СВОБОДЕ.");
+        world.playSound(null, player.getBlockPos(), ModSounds.RICK_GOD_DAMN, SoundCategory.PLAYERS, 0.95F, 1.0F);
+        spawn(world, player, ModEntities.CRONENBERG_BRUTE, "Образец №09", 1);
+        spawn(world, player, ModEntities.VOID_LEECH, "Кроненбергский паразит", 4);
+        player.sendMessage(Text.literal("§4Цель: уничтожь крупного образца и его паразитов."), false);
     }
 
-    private static void portalStorm(MinecraftServer s,ServerPlayerEntity p,ServerWorld w) {
-        broadcast(s,"ПОРТАЛЬНЫЙ ШТОРМ! Из разломов лезут существа из других измерений.");
-        w.playSound(null,p.getBlockPos(),ModSounds.PORTAL_OPEN,SoundCategory.PLAYERS,1.0F,0.8F);
-        for(int i=0;i<3;i++) spawnEnemy(p,EntityType.ENDERMAN,"Разломный странник",50,1.2);
-        for(int i=0;i<2;i++) spawnEnemy(p,EntityType.WITCH,"Ведьма из соседней реальности",28,1.0);
-        w.spawnParticles(ParticleTypes.PORTAL,p.getX(),p.getY()+1,p.getZ(),160,5,2,5,0.18);
-        p.sendMessage(Text.literal("§5Цель: переживи волну пришельцев."),false);
+    private static void portalStorm(MinecraftServer server, ServerPlayerEntity player, ServerWorld world) {
+        broadcast(server, "РАЗЛОМНЫЙ ШТОРМ! НЕЧТО ИЗ ЦИТАДЕЛИ ПРОБИЛО СТЕНУ МЕЖДУ МИРАМИ.");
+        world.playSound(null, player.getBlockPos(), ModSounds.RIFT_IMPLOSION, SoundCategory.PLAYERS, 0.9F, 0.8F);
+        spawn(world, player, ModEntities.RIFT_STALKER, "Разломный охотник", 2);
+        spawn(world, player, ModEntities.VOID_LEECH, "Пиявка пустоты", 5);
+        world.spawnParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY() + 1.0D, player.getZ(),
+                100, 4.0D, 2.0D, 4.0D, 0.12D);
+        player.sendMessage(Text.literal("§5Цель: переживи волну существ из разлома."), false);
     }
 
-    private static void schwiftyBroadcast(MinecraftServer s,ServerPlayerEntity p,ServerWorld w) {
-        broadcast(s,"СЕГОДНЯ ВСЕ ДОЛЖНЫ БЫТЬ ШВИФТИ! Даже криперы.");
-        w.playSound(null,p.getBlockPos(),ModSounds.GET_SCHWIFTY,SoundCategory.RECORDS,1.0F,1.0F);
-        w.spawnParticles(ParticleTypes.NOTE,p.getX(),p.getY()+1,p.getZ(),100,8,3,8,0);
-        w.getEntitiesByClass(MobEntity.class,p.getBoundingBox().expand(32),MobEntity::isAlive)
-                .forEach(m->m.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING,240,0)));
-        p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED,400,1));
-        p.sendMessage(Text.literal("§eСобытие: танцпол на 20 секунд. Не дай вечеринке закончиться!"),false);
+    private static void schwiftyBroadcast(MinecraftServer server, ServerPlayerEntity player, ServerWorld world) {
+        broadcast(server, "СЕГОДНЯ ВСЕ ДОЛЖНЫ БЫТЬ ШВИФТИ! ЭТО ПРАВИЛО МУЛЬТИВСЕЛЕННОЙ.");
+        world.playSound(null, player.getBlockPos(), ModSounds.GET_SCHWIFTY, SoundCategory.RECORDS, 0.9F, 1.0F);
+        world.spawnParticles(ParticleTypes.NOTE, player.getX(), player.getY() + 1.0D, player.getZ(),
+                90, 8.0D, 3.0D, 8.0D, 0.0D);
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 20, 1));
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 20 * 20, 1));
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 20 * 20, 0));
+        player.sendMessage(Text.literal("§eСобытие: 20 секунд танцпола. Включай музыку и выживай."), false);
     }
 
-    private static void pickleRickIncident(MinecraftServer s,ServerPlayerEntity p,ServerWorld w) {
-        broadcast(s,"ОГУРЧИК РИК ОБЪЯВИЛСЯ. Он очень зол и очень солёный.");
-        w.playSound(null,p.getBlockPos(),ModSounds.PICKLE_RICK,SoundCategory.PLAYERS,1.0F,1.0F);
-        spawnEnemy(p,EntityType.ZOMBIE,"ОГУРЧИК РИК",100,1.55);
-        p.sendMessage(Text.literal("§cБОСС: Огурчик Рик. Не дай ему добраться до тебя!"),false);
-    }
-
-    private static void treasureDrop(MinecraftServer s,ServerPlayerEntity p,ServerWorld w) {
-        broadcast(s,"Из соседней реальности сбросили контрабанду. Успей подобрать!");
-        Item[] loot={Items.ENDER_PEARL,Items.AMETHYST_SHARD,Items.DIAMOND,Items.EMERALD,Items.GOLD_INGOT,Items.GLOWSTONE_DUST,Items.NETHERITE_SCRAP};
-        for(int i=0;i<12;i++){
-            ItemStack stack=new ItemStack(loot[w.random.nextInt(loot.length)],1+w.random.nextInt(2));
-            Vec3d pos=p.getPos().add(w.random.nextDouble()*12-6,10,w.random.nextDouble()*12-6);
-            net.minecraft.entity.ItemEntity item=new net.minecraft.entity.ItemEntity(w,pos.x,pos.y,pos.z,stack);
-            item.setVelocity(w.random.nextDouble()*0.12-0.06,-0.25,w.random.nextDouble()*0.12-0.06);
-            w.spawnEntity(item);
+    private static void pickleRickIncident(MinecraftServer server, ServerPlayerEntity player, ServerWorld world) {
+        broadcast(server, "ОГУРЧИК РИК ОБЪЯВИЛСЯ. ОН УЖЕ НЕНАВИДИТ ТЕБЯ.");
+        world.playSound(null, player.getBlockPos(), ModSounds.PICKLE_RICK, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        RiftHostileEntity boss = spawnOne(world, player, ModEntities.CRONENBERG_BRUTE, "ОГУРЧИК РИК");
+        if (boss != null && boss.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH) != null) {
+            boss.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(220.0D);
+            boss.setHealth(220.0F);
         }
-        w.spawnParticles(ParticleTypes.END_ROD,p.getX(),p.getY()+8,p.getZ(),70,5,2,5,0.04);
-        w.playSound(null,p.getBlockPos(),ModSounds.RICK_WUBBA,SoundCategory.PLAYERS,0.9F,1.0F);
+        player.sendMessage(Text.literal("§cБОСС: ОГУРЧИК РИК. За победу выпадет Ядро Разлома."), false);
     }
 
-    private static void patrikCabbage(MinecraftServer s,ServerPlayerEntity p,ServerWorld w) {
-        broadcast(s,"ПАТРИК-КАПУСТОЧКА! Это событие не должно было попасть в эту вселенную.");
-        w.playSound(null,p.getBlockPos(),ModSounds.MEME_PATRIK,SoundCategory.RECORDS,0.95F,1.0F);
-        for(int i=0;i<14;i++){
-            ItemStack cabbage=new ItemStack(Items.SLIME_BALL);
+    private static void treasureDrop(MinecraftServer server, ServerPlayerEntity player, ServerWorld world) {
+        broadcast(server, "ИЗ СОСЕДНЕЙ РЕАЛЬНОСТИ СБРОСИЛИ КОНТРАБАНДУ. УСПЕЙ ПОДОБРАТЬ.");
+        Item[] loot = {Items.ENDER_PEARL, Items.AMETHYST_SHARD, Items.DIAMOND, Items.EMERALD,
+                Items.GOLD_INGOT, Items.GLOWSTONE_DUST, Items.NETHERITE_SCRAP};
+        for (int i = 0; i < 12; i++) {
+            ItemStack stack = new ItemStack(loot[world.random.nextInt(loot.length)], 1 + world.random.nextInt(2));
+            Vec3d pos = player.getPos().add(world.random.nextDouble() * 12.0D - 6.0D, 10.0D,
+                    world.random.nextDouble() * 12.0D - 6.0D);
+            net.minecraft.entity.ItemEntity item = new net.minecraft.entity.ItemEntity(world, pos.x, pos.y, pos.z, stack);
+            item.setVelocity(world.random.nextDouble() * 0.12D - 0.06D, -0.25D,
+                    world.random.nextDouble() * 0.12D - 0.06D);
+            world.spawnEntity(item);
+        }
+        world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 8.0D, player.getZ(),
+                70, 5.0D, 2.0D, 5.0D, 0.04D);
+        world.playSound(null, player.getBlockPos(), ModSounds.RICK_WUBBA, SoundCategory.PLAYERS, 0.9F, 1.0F);
+    }
+
+    private static void patrikCabbage(MinecraftServer server, ServerPlayerEntity player, ServerWorld world) {
+        broadcast(server, "ПАТРИК-КАПУСТОЧКА ВТОРГСЯ В РЕАЛЬНОСТЬ. НЕ СПРАШИВАЙ КАК.");
+        world.playSound(null, player.getBlockPos(), ModSounds.MEME_PATRIK, SoundCategory.RECORDS, 1.0F, 1.0F);
+        for (int i = 0; i < 16; i++) {
+            ItemStack cabbage = new ItemStack(Items.SLIME_BALL);
             cabbage.setCustomName(Text.literal("§aПатрикова капусточка"));
-            Vec3d pos=p.getPos().add(w.random.nextDouble()*18-9,8+w.random.nextDouble()*5,w.random.nextDouble()*18-9);
-            net.minecraft.entity.ItemEntity item=new net.minecraft.entity.ItemEntity(w,pos.x,pos.y,pos.z,cabbage);
-            item.setVelocity(0,-0.18,0); w.spawnEntity(item);
+            Vec3d pos = player.getPos().add(world.random.nextDouble() * 18.0D - 9.0D,
+                    8.0D + world.random.nextDouble() * 5.0D,
+                    world.random.nextDouble() * 18.0D - 9.0D);
+            net.minecraft.entity.ItemEntity item = new net.minecraft.entity.ItemEntity(world, pos.x, pos.y, pos.z, cabbage);
+            item.setVelocity(0.0D, -0.18D, 0.0D);
+            world.spawnEntity(item);
         }
-        w.spawnParticles(ParticleTypes.HAPPY_VILLAGER,p.getX(),p.getY()+2,p.getZ(),90,8,3,8,0.06);
+        world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 2.0D, player.getZ(),
+                90, 8.0D, 3.0D, 8.0D, 0.06D);
     }
 
-    private static void secretCache(MinecraftServer s,ServerPlayerEntity p,ServerWorld w) {
-        broadcast(s,"В эфире секретная передача. Где спрятан тайник? Не скажу.");
-        w.playSound(null,p.getBlockPos(),ModSounds.MEME_NE_SAY,SoundCategory.PLAYERS,1.0F,1.0F);
-        Item[] loot={Items.GOLDEN_APPLE,Items.DIAMOND,Items.ENDER_PEARL,Items.EXPERIENCE_BOTTLE};
-        for(int i=0;i<4;i++){
-            ItemStack stack=new ItemStack(loot[w.random.nextInt(loot.length)]);
-            net.minecraft.entity.ItemEntity item=new net.minecraft.entity.ItemEntity(w,
-                    p.getX()+w.random.nextDouble()*4-2,p.getY()+1,p.getZ()+w.random.nextDouble()*4-2,stack);
-            w.spawnEntity(item);
+    private static void secretCache(MinecraftServer server, ServerPlayerEntity player, ServerWorld world) {
+        broadcast(server, "СЕКРЕТНАЯ ПЕРЕДАЧА. ГДЕ ТАЙНИК? НЕ СКАЖУ.");
+        world.playSound(null, player.getBlockPos(), ModSounds.MEME_NE_SAY, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        Item[] loot = {Items.GOLDEN_APPLE, Items.DIAMOND, Items.ENDER_PEARL, Items.EXPERIENCE_BOTTLE};
+        for (int i = 0; i < 4; i++) {
+            ItemStack stack = new ItemStack(loot[world.random.nextInt(loot.length)]);
+            net.minecraft.entity.ItemEntity item = new net.minecraft.entity.ItemEntity(world,
+                    player.getX() + world.random.nextDouble() * 4.0D - 2.0D,
+                    player.getY() + 1.0D,
+                    player.getZ() + world.random.nextDouble() * 4.0D - 2.0D, stack);
+            world.spawnEntity(item);
         }
     }
 
-    private static void spawnEnemy(ServerPlayerEntity owner, EntityType<? extends MobEntity> type,
-                                   String name,double health,double speed) {
-        ServerWorld world=owner.getServerWorld();
-        MobEntity mob=type.create(world);
-        if(mob==null)return;
-        int dx=world.random.nextInt(13)-6, dz=world.random.nextInt(13)-6;
-        BlockPos ground=world.getTopPosition(Heightmap.Type.MOTION_BLOCKING,owner.getBlockPos().add(dx,0,dz));
-        mob.refreshPositionAndAngles(ground.getX()+0.5D,ground.getY(),ground.getZ()+0.5D,
-                world.random.nextFloat()*360.0F,0.0F);
-        mob.setCustomName(Text.literal(name)); mob.setCustomNameVisible(true); mob.setPersistent();
-        if(mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH)!=null){
-            mob.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(health);
-            mob.setHealth((float)health);
-        }
-        if(mob.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED)!=null)
-            mob.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
-        mob.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING,400,0));
+    private static void spawn(ServerWorld world, ServerPlayerEntity owner,
+                              EntityType<? extends RiftHostileEntity> type, String name, int count) {
+        for (int i = 0; i < count; i++) spawnOne(world, owner, type, name);
+    }
+
+    private static RiftHostileEntity spawnOne(ServerWorld world, ServerPlayerEntity owner,
+                                               EntityType<? extends RiftHostileEntity> type, String name) {
+        RiftHostileEntity mob = type.create(world);
+        if (mob == null) return null;
+        int dx = world.random.nextInt(13) - 6;
+        int dz = world.random.nextInt(13) - 6;
+        BlockPos ground = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, owner.getBlockPos().add(dx, 0, dz));
+        mob.refreshPositionAndAngles(ground.getX() + 0.5D, ground.getY(), ground.getZ() + 0.5D,
+                world.random.nextFloat() * 360.0F, 0.0F);
+        mob.setCustomName(Text.literal(name));
+        mob.setCustomNameVisible(true);
+        mob.setPersistent();
         world.spawnEntity(mob);
+        return mob;
     }
 }
