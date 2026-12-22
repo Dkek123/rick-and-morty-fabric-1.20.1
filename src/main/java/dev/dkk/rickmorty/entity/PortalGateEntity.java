@@ -2,6 +2,8 @@ package dev.dkk.rickmorty.entity;
 
 import dev.dkk.rickmorty.sound.ModSounds;
 import dev.dkk.rickmorty.world.PortalData;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -10,13 +12,16 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.Heightmap;
 
 import java.util.Set;
 import java.util.UUID;
@@ -48,6 +53,83 @@ public class PortalGateEntity extends Entity {
         this.destinationYaw = point.yaw();
         this.destinationPitch = point.pitch();
         this.ownerUuid = owner;
+    }
+
+    public boolean isOwnedBy(UUID owner) { return ownerUuid != null && ownerUuid.equals(owner); }
+
+    public static void closeOwnedPortals(MinecraftServer server, UUID owner) {
+        if (server == null) return;
+        for (ServerWorld world : server.getWorlds()) {
+            Box allLoaded = new Box(-30_000_000.0D, world.getBottomY(), -30_000_000.0D,
+                    30_000_000.0D, world.getTopY(), 30_000_000.0D);
+            for (PortalGateEntity portal : world.getEntitiesByType(ModEntities.PORTAL_GATE,
+                    allLoaded, candidate -> candidate.isOwnedBy(owner))) portal.discard();
+        }
+    }
+
+    public boolean stabilize(int extraTicks) {
+        if (isRemoved() || lifeTicks >= 200) return false;
+        lifeTicks = Math.max(-1200, lifeTicks - Math.max(0, extraTicks));
+        return true;
+    }
+
+    private void closePortal() {
+        if (!getWorld().isClient) playSound(ModSounds.PORTAL_CLOSE, 0.9F, 1.0F);
+        discard();
+    }
+
+    /** If the saved coordinates hang over the void, land on the nearest solid island instead. */
+    private BlockPos findSafeLanding(ServerWorld world, double x, double y, double z) {
+        BlockPos requested = BlockPos.ofFloored(x, y, z);
+        if (isSafeFeet(world, requested)) return requested;
+        BlockPos sameColumn = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, requested);
+        if (isSafeFeet(world, sameColumn)) return sameColumn;
+
+        int baseX = requested.getX();
+        int baseZ = requested.getZ();
+        for (int radius = 1; radius <= 40; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    int xPos = baseX + dx;
+                    int zPos = baseZ + dz;
+                    BlockPos candidate = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING,
+                            new BlockPos(xPos, requested.getY(), zPos));
+                    if (isSafeFeet(world, candidate)) return candidate;
+                }
+            }
+        }
+
+        BlockPos spawn = world.getSpawnPos();
+        if (isSafeFeet(world, spawn)) return spawn;
+        for (int radius = 1; radius <= 24; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    int xPos = spawn.getX() + dx;
+                    int zPos = spawn.getZ() + dz;
+                    if (!world.isChunkLoaded(xPos >> 4, zPos >> 4)) continue;
+                    BlockPos candidate = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING,
+                            new BlockPos(xPos, spawn.getY(), zPos));
+                    if (isSafeFeet(world, candidate)) return candidate;
+                }
+            }
+        }
+        return null;
+    }
+
+    private boolean isSafeFeet(ServerWorld world, BlockPos feet) {
+        if (feet.getY() <= world.getBottomY() || feet.getY() >= world.getTopY() - 2) return false;
+        BlockState feetState = world.getBlockState(feet);
+        BlockState headState = world.getBlockState(feet.up());
+        BlockPos supportPos = feet.down();
+        BlockState support = world.getBlockState(supportPos);
+        if (!feetState.getCollisionShape(world, feet).isEmpty()
+                || !headState.getCollisionShape(world, feet.up()).isEmpty()
+                || !support.isSolidBlock(world, supportPos)) return false;
+        return !feetState.isOf(Blocks.LAVA) && !feetState.isOf(Blocks.WATER)
+                && !feetState.isOf(Blocks.FIRE) && !support.isOf(Blocks.MAGMA_BLOCK)
+                && !support.isOf(Blocks.CAMPFIRE) && !support.isOf(Blocks.SOUL_CAMPFIRE);
     }
 
     @Override
@@ -82,10 +164,8 @@ public class PortalGateEntity extends Entity {
         super.tick();
         lifeTicks++;
         if (getWorld().isClient) return;
-        if (!(getWorld() instanceof ServerWorld source) || lifeTicks >= 200) {
-            discard();
-            return;
-        }
+        if (!(getWorld() instanceof ServerWorld source)) { discard(); return; }
+        if (lifeTicks >= 200) { closePortal(); return; }
 
         spawnRimParticles(source);
         if (lifeTicks < 24) return;
@@ -105,26 +185,32 @@ public class PortalGateEntity extends Entity {
             if (depth > 0.82D || horizontal > 0.78D || Math.abs(offset.y) > 1.10D) continue;
 
             Identifier id = Identifier.tryParse(destinationDimension);
-            if (id == null) {
-                discard();
-                return;
-            }
+            if (id == null) { closePortal(); return; }
             RegistryKey<World> key = RegistryKey.of(RegistryKeys.WORLD, id);
             ServerWorld destination = source.getServer().getWorld(key);
-            if (destination == null) {
-                discard();
-                return;
+            if (destination == null) { closePortal(); return; }
+
+            BlockPos safeLanding = findSafeLanding(destination, destinationX, destinationY, destinationZ);
+            if (safeLanding == null) {
+                if (candidate instanceof ServerPlayerEntity player) {
+                    player.sendMessage(net.minecraft.text.Text.literal("§cПортал не нашёл безопасный остров рядом с этой точкой. Портал остался открыт."), true);
+                }
+                continue;
             }
 
-            source.playSound(null, getBlockPos(), ModSounds.PORTAL_TRAVEL, SoundCategory.PLAYERS, 0.9F, 1.0F);
+            playSound(ModSounds.PORTAL_TRAVEL, 0.95F, 1.0F);
+            double landingX = safeLanding.getX() + 0.5D;
+            double landingY = safeLanding.getY();
+            double landingZ = safeLanding.getZ() + 0.5D;
             if (candidate instanceof ServerPlayerEntity player) {
-                player.teleport(destination, destinationX, destinationY, destinationZ, Set.of(), destinationYaw, destinationPitch);
+                player.teleport(destination, landingX, landingY, landingZ, Set.of(), destinationYaw, destinationPitch);
             } else if (source == destination) {
-                candidate.refreshPositionAndAngles(destinationX, destinationY, destinationZ, destinationYaw, destinationPitch);
+                candidate.refreshPositionAndAngles(landingX, landingY, landingZ, destinationYaw, destinationPitch);
             } else {
                 Entity moved = candidate.moveToWorld(destination);
-                if (moved != null) moved.refreshPositionAndAngles(destinationX, destinationY, destinationZ, destinationYaw, destinationPitch);
+                if (moved != null) moved.refreshPositionAndAngles(landingX, landingY, landingZ, destinationYaw, destinationPitch);
             }
+            // Passing through consumes the gate, but must not layer the close voice over the travel sound.
             discard();
             return;
         }

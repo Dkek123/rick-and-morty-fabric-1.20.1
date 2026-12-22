@@ -2,14 +2,20 @@
   "schemaVersion": 1,
   "id": "rick_and_morty",
   "version": "${version}",
-  "name": "Rick and Morty",
-  "description": "Portal technology, Mr. Meeseeks and Rick's gadgets for Fabric 1.20.1.",
-  "authors": ["Dkek123"],
+  "name": "Rick and Morty: Multiverse Rift",
+  "description": "A multiverse adventure with custom rift dimensions, original creatures, gadgets, portal technology and interdimensional events.",
+  "authors": [
+    "Dkek123"
+  ],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.dkk.rickmorty.RickAndMortyMod"],
-    "client": ["dev.dkk.rickmorty.client.RickAndMortyClient"]
+    "main": [
+      "dev.dkk.rickmorty.RickAndMortyMod"
+    ],
+    "client": [
+      "dev.dkk.rickmorty.client.RickAndMortyClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.15.0",

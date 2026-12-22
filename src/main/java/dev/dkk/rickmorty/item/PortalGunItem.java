@@ -17,22 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class PortalGunItem extends Item {
-    public static final String CHARGE_KEY = "PortalCharge";
-    public static final int MAX_CHARGE = 8;
-
     public PortalGunItem(Settings settings) { super(settings); }
-
-    public static int getCharge(ItemStack stack) {
-        return stack.getOrCreateNbt().contains(CHARGE_KEY) ? stack.getOrCreateNbt().getInt(CHARGE_KEY) : MAX_CHARGE;
-    }
-
-    public static void setCharge(ItemStack stack, int charge) {
-        stack.getOrCreateNbt().putInt(CHARGE_KEY, Math.max(0, Math.min(MAX_CHARGE, charge)));
-    }
-
-    public static void recharge(ItemStack stack, int amount) {
-        setCharge(stack, getCharge(stack) + amount);
-    }
 
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
@@ -47,27 +32,21 @@ public class PortalGunItem extends Item {
 
         if (world.isClient) return TypedActionResult.success(stack, true);
         if (!(user instanceof ServerPlayerEntity player)) return TypedActionResult.pass(stack);
-
         PortalData.PortalPoint point = PortalData.get(player.getServer()).getSelected(player.getUuid());
         if (point == null) {
-            player.sendMessage(Text.literal("§cСначала задай координаты в меню пушки (Shift + ПКМ)."), true);
-            return TypedActionResult.fail(stack);
-        }
-        int charge = getCharge(stack);
-        if (charge <= 0) {
-            player.sendMessage(Text.literal("§cНет заряда. Используй портальную жидкость."), true);
+            player.sendMessage(Text.literal("§cСначала выбери точку в меню пушки (Shift + ПКМ)."), true);
             return TypedActionResult.fail(stack);
         }
 
+        PortalGateEntity.closeOwnedPortals(player.getServer(), player.getUuid());
         Vec3d look = user.getRotationVec(1.0F).normalize();
         Vec3d spawn = user.getPos().add(look.multiply(1.65D)).add(0.0D, 0.05D, 0.0D);
-        PortalGateEntity portal = new PortalGateEntity(world, spawn.x, spawn.y, spawn.z, user.getYaw(), point, user.getUuid());
+        PortalGateEntity portal = new PortalGateEntity(world, spawn.x, spawn.y, spawn.z,
+                user.getYaw(), point, user.getUuid());
         if (!world.spawnEntity(portal)) return TypedActionResult.fail(stack);
 
-        world.playSound(null, user.getBlockPos(), ModSounds.PORTAL_OPEN, SoundCategory.PLAYERS, 0.85F, 1.0F);
-        world.playSound(null, user.getBlockPos(), ModSounds.PORTAL_VOICE, SoundCategory.PLAYERS, 0.8F, 1.0F);
-        setCharge(stack, charge - 1);
-        player.getItemCooldownManager().set(this, 16);
+        user.playSound(ModSounds.PORTAL_OPEN, 1.1F, 1.0F);
+        player.getItemCooldownManager().set(this, 8);
         return TypedActionResult.success(stack, false);
     }
 }

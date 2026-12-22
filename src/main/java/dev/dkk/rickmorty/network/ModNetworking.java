@@ -2,6 +2,7 @@ package dev.dkk.rickmorty.network;
 
 import dev.dkk.rickmorty.entity.MeeseeksEntity;
 import dev.dkk.rickmorty.world.PortalData;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -19,8 +20,15 @@ public final class ModNetworking {
     public static final Identifier DELETE_PORTAL = new Identifier("rick_and_morty", "delete_portal");
     public static final Identifier OPEN_MEESEEKS_SCREEN = new Identifier("rick_and_morty", "open_meeseeks_screen");
     public static final Identifier MEESEEKS_COMMAND = new Identifier("rick_and_morty", "meeseeks_command");
+    public static final Identifier OPEN_GUIDEBOOK = new Identifier("rick_and_morty", "open_guidebook");
+    public static final Identifier START_GLITCH = new Identifier("rick_and_morty", "start_glitch");
 
     private ModNetworking() {}
+
+    public static void sendGlitch(ServerPlayerEntity player, int durationTicks, int style) {
+        ServerPlayNetworking.send(player, START_GLITCH,
+                PacketByteBufs.create().writeVarInt(Math.max(1, durationTicks)).writeVarInt(style));
+    }
 
     private static void sendPortalScreen(ServerPlayerEntity player) {
         ServerPlayNetworking.send(player, OPEN_PORTAL_SCREEN, PortalData.get(player.getServer()).toPacket(player));
@@ -86,6 +94,7 @@ public final class ModNetworking {
                             MeeseeksEntity.Task.GUARD,
                             MeeseeksEntity.Task.ITEMS,
                             MeeseeksEntity.Task.ORE,
+                            MeeseeksEntity.Task.TUNNEL,
                             MeeseeksEntity.Task.FOLLOW,
                             MeeseeksEntity.Task.FOOD,
                             MeeseeksEntity.Task.HEAL,

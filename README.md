@@ -1,63 +1,43 @@
-# Rick and Morty — Fabric 1.20.1 (v0.3.0)
+# Rick and Morty: Multiverse Rift — Fabric 1.20.1
 
-Fan-made Minecraft mod for Fabric 1.20.1 / Java 17. Adds interdimensional gadgets, Mr. Meeseeks and small chaotic events.
+A fan-made Minecraft Fabric mod for Minecraft 1.20.1. Java 17.
 
-## Build
+## v0.6.0 — Rift Mutation Update
 
-Requires JDK 17 and Gradle 8.7 (Fabric Loom 1.6).
+### Creatures that fight differently
+- **Rift Stalker** — a fast ambusher that can blink behind a distant target.
+- **Cronenberg Brute** — a heavy mutant with a ground-slam shockwave and knockback.
+- **Void Leech** — leaps at prey, poisons it and heals itself after a bite.
+- The three creatures now have distinct pixel-art skins and different silhouettes/animations. The boss uses a separate Pickle Rick skin.
 
-```bash
-gradle build prepareModArtifact --no-daemon
-```
+### Cronenberg laboratory dungeon
+- The Interdimensional Cable can open a three-section laboratory encounter.
+- The last room contains a 260-HP prototype boss. At half health it enters a parasite phase and releases Void Leeches.
+- The laboratory chest contains diamonds, golden apples, netherite scraps, a Singularity Grenade, Mega Seed and a Cronenberg Mutagen.
+- Defeating the boss drops 1–2 **Cronenberg Mutagens**. Use one for a random strong mutation, with nausea and hunger as side effects.
 
-The remapped, game-ready JAR is written to `build/libs/`; GitHub Actions copies it to `build/artifacts/` and uploads it as an Actions Artifact. The workflow runs on push, pull requests and manual dispatch.
+### Meeseeks work
+- **Mine ore** now shows block-breaking stages and takes time instead of instantly removing the block.
+- A new **Dig a tunnel** order makes a 1×2 tunnel up to ten blocks long. The Meeseeks checks for solid floor and refuses block entities, liquids and unbreakable/hard blocks.
 
-## Portal Gun
+### Butter and robot
+- Butter can be used on a living target to apply eight seconds of slippery movement and a small shove.
+- Butter Robot uses its own compact robot model, with an antenna and butter tray, instead of a scaled player rig.
+- The robot delivers butter sooner; Plumbus, Cable and Singularity Grenade cooldowns are shorter.
 
-- **Shift + right-click:** opens the destination console.
-- The console is pre-filled with your current position, but X/Y/Z and the dimension ID are editable. Example IDs: `minecraft:overworld`, `minecraft:the_nether`, `minecraft:the_end`.
-- Save a named coordinate, select an existing route or delete one. Up to 12 destinations are stored per player in world data.
-- **Right-click:** spends one charge and opens a vertical, animated portal aperture in front of you. Walk through it to travel to the selected coordinates, including between dimensions.
-- The portal remains for 10 seconds and has a visible animated vertical rift texture, a particle rim, synthesized portal SFX and an original spoken cue confirming the destination.
-- The Portal Gun now has a layered 3D in-hand model and a pulsing animated item sprite.
+### Interdimensional Cable and reality glitches
+- The six channels are now short playable scenes: a Citadel hunt, a laboratory dungeon, a Void Leech nursery, a Schwifty dance broadcast, a hidden cache and Patrick with the cabbage.
+- The Patrick scene uses a rabbit that ignores the cabbage; the secret-cache scene hides a chest nearby instead of throwing random loot at the player.
+- Get Schwifty uses the full 29.5-second supplied track exactly once; the visual dance broadcast lasts 30 seconds, with note particles and temporary movement effects.
+- Broadcasts can trigger a local visual signal glitch: shifting scanlines, brief color interference and corrupted channel labels. This imitates a glitched broadcast; it does not switch Minecraft's resource pack.
 
-## Mr. Meeseeks
+### Portal safety and sound
+- Portal destinations are checked before teleporting. If the stored coordinates hang over the void, the gate searches for a nearby solid landing surface; if none is found, the gate stays open and warns the player.
+- Voice and event sounds are positioned on the player or entity rather than left at the block where the action began.
+- The supplied Rick and Morty voice clips are mapped to their sound events.
 
-Right-click the Meeseeks Box to summon your helper, then right-click your Meeseeks to open its command panel:
+### Removed
+- The unused Portal Stabilizer and generic Rift Core have been removed. Boss loot now has a direct use rather than being another crafting token.
 
-1. Chop nearby logs and bring the drops to you.
-2. Harvest mature crops and replant them.
-3. Guard you and attack nearby hostile mobs.
-4. Collect nearby dropped items.
-5. Mine nearby common ores and bring the drops to you.
-6. Follow you.
-7. Collect dropped food.
-8. Heal you with regeneration and absorption.
-9. Dance and celebrate.
-
-The worker searches for a reachable standing position beside blocks instead of pathing into the block it wants to break. It abandons unreachable targets and selects a new reachable target rather than endlessly pushing into tree trunks. Tasks expire after two minutes; completed tasks end with particles and a voiced synthetic line. Wood/crop/ore drops are collected into the Meeseeks' cargo before it returns them, and unreachable targets are abandoned rather than endlessly retried.
-
-## More gadgets
-
-- **Mega Seed:** its original strong-buff / after-effect sequence is retained.
-- **Cryo Emitter:** fires a direct 24-block hitscan beam with a continuous icy particle line; a living target hit receives Slowness V and 10 seconds of freezing, while nearby water at the impact point turns to ice.
-- **Plumbus:** grants Haste II, Speed I and short regeneration.
-- **Interdimensional Cable Remote:** triggers one of five safe random events: a small buff, a random gift, two rabbits, a short levitation glitch, or a glowing effect on nearby living entities.
-- **Butter Robot:** a small robot follows you for two minutes and drops three edible butter items. It asks its own existential question, then does exactly what it was built for.
-- **Butter:** a simple food item delivered by the robot.
-- **Portal Fluid:** remains the refill item for the Portal Gun.
-- The mod now adds a dedicated creative tab containing every custom item and the Meeseeks Box.
-
-## Assets and audio
-
-The item and block sprites are original hand-built pixel art at 32×32. Mr. Meeseeks and the Butter Robot use custom 64×64 Minecraft skin textures. The portal uses an 8-frame animated texture and the Portal Gun item uses a three-frame pulse animation. The Portal Gun also has a layered 3D item model. `tools/generate_textures.py` regenerates the PNG textures.
-
-Sound files are original synthesized effects and eSpeak-generated voice cues, including Meeseeks and Butter Robot lines. They are not recordings from the television series and do not imitate the original cast; copyrighted actor recordings are not bundled. `tools/generate_sounds.py` regenerates the sound files (requires Python `numpy`, `ffmpeg` and `espeak`).
-
-## Project layout
-
-Java is separated into `item`, `block`, `entity`, `screen`, `network`, `world`, `registry`, `client` and `sound` packages. Textures, models, recipes and sound definitions live under `src/main/resources`.
-
-## Publish an update to GitHub
-
-On Windows, run `push-to-github.ps1` from this project folder. The script clones the latest remote before copying the update. If the repository already contains commits, it pushes to `upgrade/v0.3.0` so the existing default branch is not overwritten; review that branch and open a Pull Request. If the remote repository is empty, it initializes `main` directly. Git Credential Manager may ask you to sign in.
+## Building
+Run `./gradlew build` with Java 17. The resulting remapped mod JAR is in `build/libs`.

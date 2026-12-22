@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rick_and_morty:item/portal_stabilizer"
+  }
+}

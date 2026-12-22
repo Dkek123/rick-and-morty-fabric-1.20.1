@@ -16,7 +16,7 @@ public final class MegaSeedTracker {
     private static long ticks;
     private MegaSeedTracker() {}
 
-    public static void schedule(UUID player) { END_TIMES.put(player, ticks + 1200L); }
+    public static void schedule(UUID player) { END_TIMES.put(player, ticks + 1800L); }
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(MegaSeedTracker::tick);
@@ -30,9 +30,9 @@ public final class MegaSeedTracker {
             if (ticks < entry.getValue()) continue;
             ServerPlayerEntity player = server.getPlayerManager().getPlayer(entry.getKey());
             if (player != null) {
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 600, 0));
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 600, 1));
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 600, 0));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 300, 0));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 300, 1));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 300, 0));
                 player.sendMessage(net.minecraft.text.Text.literal("§cПобочный эффект Мегасемени закончился не очень хорошо..."), true);
                 iterator.remove();
             }

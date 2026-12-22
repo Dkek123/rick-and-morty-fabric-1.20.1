@@ -43,7 +43,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 public class MeeseeksEntity extends PathAwareEntity {
-    public enum Task { IDLE, WOOD, HARVEST, GUARD, ITEMS, ORE, FOLLOW, FOOD, HEAL, DANCE }
+    public enum Task { IDLE, WOOD, HARVEST, GUARD, ITEMS, ORE, TUNNEL, FOLLOW, FOOD, HEAL, DANCE }
 
     private UUID ownerUuid;
     private Task task = Task.IDLE;
@@ -58,6 +58,11 @@ public class MeeseeksEntity extends PathAwareEntity {
     private BlockPos taskTarget;
     private BlockPos approachTarget;
     private final List<ItemStack> cargo = new ArrayList<>();
+    private BlockPos miningTarget;
+    private int miningProgress;
+    private BlockPos tunnelNextPos;
+    private Direction tunnelDirection;
+    private int tunnelSegments;
 
     public MeeseeksEntity(EntityType<? extends PathAwareEntity> type, World world) { super(type, world); }
 
@@ -83,6 +88,12 @@ public class MeeseeksEntity extends PathAwareEntity {
         this.stuckChecks = 0;
         this.taskTarget = null;
         this.approachTarget = null;
+        if (miningTarget != null) getWorld().setBlockBreakingInfo(getId(), miningTarget, -1);
+        miningTarget = null;
+        miningProgress = 0;
+        tunnelNextPos = null;
+        tunnelDirection = null;
+        tunnelSegments = 0;
         this.lastProgressPosition = getPos();
         this.getNavigation().stop();
         this.setTarget(null);
@@ -128,6 +139,7 @@ public class MeeseeksEntity extends PathAwareEntity {
             case HARVEST -> doBlockTask(world, owner, 15, state -> state.getBlock() instanceof CropBlock crop
                     && crop.getAge(state) >= crop.getMaxAge(), true);
             case ORE -> doBlockTask(world, owner, 10, this::isOre, false);
+            case TUNNEL -> doTunnelTask(world, owner);
             case GUARD -> doGuardTask(owner);
             case ITEMS -> doItemTask(world, owner, false);
             case FOOD -> doItemTask(world, owner, true);
@@ -194,19 +206,91 @@ public class MeeseeksEntity extends PathAwareEntity {
             clearTaskTarget();
             return;
         }
+        float hardness = state.getHardness(world, target);
+        int workTicks = Math.max(12, Math.min(42, 16 + (int) (Math.max(0.0F, hardness) * 7.0F)));
+        if (!mineBlock(world, target, workTicks)) return;
+
         if (replant && state.getBlock() instanceof CropBlock crop) {
-            world.breakBlock(target, true, this);
             world.setBlockState(target, crop.getDefaultState(), 3);
-        } else {
-            world.breakBlock(target, true, this);
         }
-        collectDropsAt(world, target);
         getNavigation().stop();
         clearTaskTarget();
-        actionCooldown = 12;
+        actionCooldown = 8;
     }
 
     /** Pick up the block drops immediately so harvesting/mining commands really deliver loot. */
+    /** Shows vanilla block-crack stages so mining is a visible action, not an instant delete. */
+    private boolean mineBlock(ServerWorld world, BlockPos pos, int requiredTicks) {
+        BlockState state = world.getBlockState(pos);
+        if (state.isAir()) {
+            if (miningTarget != null) world.setBlockBreakingInfo(getId(), miningTarget, -1);
+            miningTarget = null;
+            miningProgress = 0;
+            return true;
+        }
+        if (miningTarget == null || !miningTarget.equals(pos)) {
+            if (miningTarget != null) world.setBlockBreakingInfo(getId(), miningTarget, -1);
+            miningTarget = pos.toImmutable();
+            miningProgress = 0;
+        }
+        miningProgress++;
+        int stage = Math.min(9, (miningProgress * 10) / Math.max(1, requiredTicks));
+        world.setBlockBreakingInfo(getId(), pos, stage);
+        if (miningProgress < requiredTicks) return false;
+
+        world.setBlockBreakingInfo(getId(), pos, -1);
+        world.breakBlock(pos, true, this);
+        collectDropsAt(world, pos);
+        miningTarget = null;
+        miningProgress = 0;
+        return true;
+    }
+
+    /** Digs a safe 1×2 tunnel in the owner's facing direction, one block at a time. */
+    private void doTunnelTask(ServerWorld world, ServerPlayerEntity owner) {
+        if (tunnelDirection == null) tunnelDirection = owner.getHorizontalFacing();
+        if (tunnelSegments >= 10) {
+            finishTask(world, "Tunnel complete. Ten blocks of questionable engineering!");
+            return;
+        }
+        if (tunnelNextPos == null) tunnelNextPos = getBlockPos().offset(tunnelDirection);
+        BlockPos floor = tunnelNextPos.down();
+        if (!world.getBlockState(floor).isSolidBlock(world, floor)) {
+            finishTask(world, "I refuse to dig into a bottomless pit!");
+            return;
+        }
+
+        for (BlockPos pos : new BlockPos[]{tunnelNextPos, tunnelNextPos.up()}) {
+            BlockState state = world.getBlockState(pos);
+            if (state.isAir()) continue;
+            float hardness = state.getHardness(world, pos);
+            if (world.getBlockEntity(pos) != null || hardness < 0.0F || hardness > 4.0F
+                    || state.isOf(net.minecraft.block.Blocks.WATER)
+                    || state.isOf(net.minecraft.block.Blocks.LAVA)) {
+                finishTask(world, "That wall is unsafe. Pick another direction!");
+                return;
+            }
+            int workTicks = Math.max(10, Math.min(36, 12 + (int) (hardness * 6.0F)));
+            if (!mineBlock(world, pos, workTicks)) return;
+        }
+
+        double distance = squaredDistanceTo(tunnelNextPos.getX() + 0.5D,
+                tunnelNextPos.getY(), tunnelNextPos.getZ() + 0.5D);
+        if (distance > 0.45D) {
+            if (repathCooldown <= 0 || getNavigation().isIdle()) {
+                getNavigation().startMovingTo(tunnelNextPos.getX() + 0.5D,
+                        tunnelNextPos.getY(), tunnelNextPos.getZ() + 0.5D, 1.05D);
+                repathCooldown = 8;
+            }
+            monitorProgress();
+            return;
+        }
+        getNavigation().stop();
+        tunnelSegments++;
+        tunnelNextPos = null;
+        repathCooldown = 0;
+    }
+
     private void collectDropsAt(ServerWorld world, BlockPos brokenPos) {
         Box dropArea = new Box(brokenPos).expand(1.15D);
         for (ItemEntity drop : world.getEntitiesByClass(ItemEntity.class, dropArea,
@@ -280,6 +364,9 @@ public class MeeseeksEntity extends PathAwareEntity {
     }
 
     private void clearTaskTarget() {
+        if (miningTarget != null) getWorld().setBlockBreakingInfo(getId(), miningTarget, -1);
+        miningTarget = null;
+        miningProgress = 0;
         taskTarget = null;
         approachTarget = null;
         repathCooldown = 0;
@@ -386,7 +473,7 @@ public class MeeseeksEntity extends PathAwareEntity {
         }
         world.spawnParticles(ParticleTypes.CLOUD, getX(), getY() + 0.8D, getZ(), 28, 0.4D, 0.7D, 0.4D, 0.03D);
         world.spawnParticles(ParticleTypes.END_ROD, getX(), getY() + 1.0D, getZ(), 12, 0.3D, 0.6D, 0.3D, 0.02D);
-        world.playSound(null, getBlockPos(), ModSounds.MEESEEKS_FINISH, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+        playSound(ModSounds.MEESEEKS_FINISH, 1.0F, 1.0F);
         discard();
     }
 

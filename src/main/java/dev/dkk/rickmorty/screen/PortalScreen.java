@@ -21,7 +21,15 @@ public class PortalScreen extends Screen {
     private final double currentX, currentY, currentZ;
     private final int requestedFirstIndex;
     private TextFieldWidget nameField;
-    private TextFieldWidget xField, yField, zField, dimensionField;
+    private TextFieldWidget xField, yField, zField;
+    private int dimensionIndex;
+    private static final String[] DIMENSION_IDS = {
+            "minecraft:overworld", "minecraft:the_nether", "minecraft:the_end",
+            "rick_and_morty:citadel_fringe", "rick_and_morty:cronenberg_wastes"
+    };
+    private static final String[] DIMENSION_NAMES = {
+            "Обычный мир", "Незер", "Энд", "Окраина Цитадели", "Кроненбергские пустоши"
+    };
     private int panelX, panelY, panelW, panelH;
     private int firstIndex;
     private int pageSize = 1;
@@ -68,12 +76,22 @@ public class PortalScreen extends Screen {
         zField = coordinateField("Z", currentZ, panelX + left + (coordinateWidth + gap) * 2, coordinateY, coordinateWidth, fieldHeight);
 
         int dimensionY = compact ? panelY + 70 : panelY + 93;
-        dimensionField = new TextFieldWidget(textRenderer, panelX + left, dimensionY, innerWidth,
-                fieldHeight, Text.literal("Измерение"));
-        dimensionField.setMaxLength(128);
-        dimensionField.setText(currentDimension);
-        dimensionField.setPlaceholder(Text.literal("minecraft:overworld / minecraft:the_nether / minecraft:the_end"));
-        addDrawableChild(dimensionField);
+        dimensionIndex = 0;
+        for (int i = 0; i < DIMENSION_IDS.length; i++) if (DIMENSION_IDS[i].equals(currentDimension)) dimensionIndex = i;
+        int worldGap = 2;
+        int worldButtonWidth = Math.max(1, (innerWidth - worldGap * (DIMENSION_IDS.length - 1)) / DIMENSION_IDS.length);
+        final ButtonWidget[] worldButtons = new ButtonWidget[DIMENSION_IDS.length];
+        for (int i = 0; i < DIMENSION_IDS.length; i++) {
+            final int selectedWorld = i;
+            worldButtons[i] = ButtonWidget.builder(dimensionButtonLabel(i, compact), button -> {
+                dimensionIndex = selectedWorld;
+                for (int j = 0; j < worldButtons.length; j++) {
+                    if (worldButtons[j] != null) worldButtons[j].setMessage(dimensionButtonLabel(j, compact));
+                }
+            }).dimensions(panelX + left + i * (worldButtonWidth + worldGap), dimensionY,
+                    worldButtonWidth, fieldHeight).build();
+            addDrawableChild(worldButtons[i]);
+        }
 
         int saveY = compact ? panelY + 91 : panelY + 118;
         addDrawableChild(ButtonWidget.builder(Text.literal("СОХРАНИТЬ КООРДИНАТЫ"), button -> saveCoordinates())
@@ -128,17 +146,23 @@ public class PortalScreen extends Screen {
         return field;
     }
 
+    private Text dimensionButtonLabel(int index, boolean compact) {
+        String[] shortNames = {"МИР", "НЕЗ", "ЭНД", "ЦИТ", "КРОН"};
+        return Text.literal((dimensionIndex == index ? "✓ " : "") +
+                (compact ? shortNames[index] : DIMENSION_NAMES[index]));
+    }
+
     private String compact(double value) {
         return String.format(Locale.ROOT, "%.1f", value);
     }
 
     private void saveCoordinates() {
         try {
-            String dimension = dimensionField.getText().trim();
+            String dimension = DIMENSION_IDS[dimensionIndex];
             double x = Double.parseDouble(xField.getText().trim().replace(',', '.'));
             double y = Double.parseDouble(yField.getText().trim().replace(',', '.'));
             double z = Double.parseDouble(zField.getText().trim().replace(',', '.'));
-            if (dimension.isBlank() || !Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
+            if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)) {
                 throw new IllegalArgumentException("invalid");
             }
             var buf = PacketByteBufs.create();
@@ -150,7 +174,7 @@ public class PortalScreen extends Screen {
             ClientPlayNetworking.send(ModNetworking.SAVE_PORTAL, buf);
         } catch (RuntimeException exception) {
             if (client != null && client.player != null) {
-                client.player.sendMessage(Text.literal("§cПроверь координаты и идентификатор измерения."), true);
+                client.player.sendMessage(Text.literal("§cПроверь значения X, Y и Z."), true);
             }
         }
     }
@@ -166,6 +190,8 @@ public class PortalScreen extends Screen {
         if (dimension.endsWith("overworld")) return "МИР";
         if (dimension.endsWith("the_nether")) return "НЕЗЕР";
         if (dimension.endsWith("the_end")) return "ЭНД";
+        if (dimension.endsWith("citadel_fringe")) return "ЦИТ";
+        if (dimension.endsWith("cronenberg_wastes")) return "КРОН";
         return dimension;
     }
 
@@ -183,7 +209,7 @@ public class PortalScreen extends Screen {
         if (!compact) {
             context.drawTextWithShadow(textRenderer, Text.literal("Имя точки"), panelX + left, panelY + 32, 0xFF9AB7B3);
             context.drawTextWithShadow(textRenderer, Text.literal("X                 Y                 Z"), panelX + left, panelY + 58, 0xFF9AB7B3);
-            context.drawTextWithShadow(textRenderer, Text.literal("ИЗМЕРЕНИЕ (dimension id)"), panelX + left, panelY + 83, 0xFF9AB7B3);
+            context.drawTextWithShadow(textRenderer, Text.literal("ВЫБЕРИ ИЗМЕРЕНИЕ КНОПКОЙ НИЖЕ"), panelX + left, panelY + 83, 0xFF9AB7B3);
         } else {
             context.drawTextWithShadow(textRenderer, Text.literal("X                 Y                 Z"), panelX + left, panelY + 37, 0xFF9AB7B3);
         }

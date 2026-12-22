@@ -26,7 +26,7 @@ import java.util.UUID;
 public class ButterRobotEntity extends PathAwareEntity {
     private UUID ownerUuid;
     private int lifetimeTicks;
-    private int giftCooldown = 600;
+    private int giftCooldown = 100;
     private int repathCooldown;
 
     public ButterRobotEntity(EntityType<? extends ButterRobotEntity> type, World world) { super(type, world); }
@@ -76,7 +76,7 @@ public class ButterRobotEntity extends PathAwareEntity {
         }
 
         if (--giftCooldown <= 0) {
-            giftCooldown = 600;
+            giftCooldown = 140;
             Vec3d side = owner.getRotationVec(1.0F).rotateY(1.5708F).multiply(0.65D);
             ItemEntity butter = new ItemEntity(world, owner.getX() + side.x, owner.getY() + 0.5D,
                     owner.getZ() + side.z, new ItemStack(ModItems.BUTTER));
@@ -84,7 +84,6 @@ public class ButterRobotEntity extends PathAwareEntity {
             world.spawnEntity(butter);
             world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, butter.getX(), butter.getY() + 0.2D,
                     butter.getZ(), 9, 0.2D, 0.25D, 0.2D, 0.02D);
-            world.playSound(null, getBlockPos(), ModSounds.BUTTER_ROBOT, SoundCategory.NEUTRAL, 0.65F, 1.0F);
             owner.sendMessage(Text.literal("§6Butter Robot передал тебе масло. Применение: еда."), true);
         }
     }
@@ -102,6 +101,6 @@ public class ButterRobotEntity extends PathAwareEntity {
         super.readCustomDataFromNbt(nbt);
         if (nbt.containsUuid("Owner")) ownerUuid = nbt.getUuid("Owner");
         lifetimeTicks = nbt.getInt("Lifetime");
-        giftCooldown = nbt.contains("GiftCooldown") ? nbt.getInt("GiftCooldown") : 600;
+        giftCooldown = nbt.contains("GiftCooldown") ? nbt.getInt("GiftCooldown") : 100;
     }
 }
