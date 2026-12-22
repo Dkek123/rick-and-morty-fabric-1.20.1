@@ -39,5 +39,6 @@
   "entity.rick_and_morty.void_leech": "Void Leech",
   "subtitles.rick_and_morty.rift_implosion": "Singularity collapses",
   "subtitles.rick_and_morty.portal_stabilize": "Portal stabilized",
-  "item.rick_and_morty.cronenberg_mutagen": "Cronenberg Mutagen"
+  "item.rick_and_morty.cronenberg_mutagen": "Cronenberg Mutagen",
+  "effect.rick_and_morty.butter_slip": "Butter Slip"
 }
